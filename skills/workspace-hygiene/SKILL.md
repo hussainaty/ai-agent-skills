@@ -28,6 +28,10 @@ and give everything back when the task ends. Scripts are in `scripts/` (Windows 
    automated: Google may refuse sign-ins from automated browsers, and passwords stay with the user.
    After that the agent opens the profile itself.
 3. Never close or drive the user's own Chrome window, and never use `--auto-connect` on it.
+4. Do not pass an existing Chrome profile name (`--profile "Profile 4"`) to agent-browser to borrow
+   the user's logins. It copies the profile (about 0.5 GB) into TEMP, which is on C:, and the
+   copy is signed out: Chrome encrypts sign-in cookies so they work only in the original profile
+   folder (tested 2026-12-11 with Google, GitHub and Vercel). Use the profiles `setup` creates.
 
 ## Scratch space
 
