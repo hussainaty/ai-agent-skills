@@ -52,6 +52,9 @@ switch ($Action) {
                 [Environment]::SetEnvironmentVariable($var, $plain, 'Process')
             }
             $exe = $Rest[0]; $cmdArgs = @($Rest | Select-Object -Skip 1)
+            # Windows PowerShell 5.1 turns a native command's stderr into error records; under
+            # 'Stop' the first one would abort the command, so let them pass as output.
+            $ErrorActionPreference = 'Continue'
             & $exe @cmdArgs
             exit $LASTEXITCODE
         } finally {

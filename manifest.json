@@ -85,7 +85,7 @@
     {
       "name": "workspace-hygiene",
       "description": "Open the right account's browser profile or CLI token on demand instead of keeping many accounts open, keep scratch work out of C:, and at the end of every task close the browsers and processes it opened and free RAM and disk. Use whenever a task needs a web dashboard or cloud account (Google, Supabase, Vercel, GitHub), creates scratch files, starts a dev server, or finishes.",
-      "tree_sha256": "1ccb9c6d4eb5c7cf5de3896ebb95eb3004f8028cf904b7648cfaea6feae175d9"
+      "tree_sha256": "b8eb34aa61087f3fbb2e271be01fea801d80e047959174826e3f3e71ff76b973"
     }
   ]
 }
