@@ -34,19 +34,22 @@ def _job_dir(job_id: str) -> Path:
     return path
 
 
-def build_command(codex: str, project: str, sandbox: str, thread_id: str | None, last: Path) -> list[str]:
+def build_command(codex: str, project: str, sandbox: str, thread_id: str | None, last: Path,
+                  lean: bool = False) -> list[str]:
     if sandbox not in SANDBOXES:
         raise ValueError(f"sandbox must be one of {SANDBOXES}")
     policy = ["-c", 'approval_policy="never"']
-    if thread_id:
+    if thread_id:  # a resumed chat keeps its own setup; lean applies to new jobs only
         return [codex, "exec", "resume", thread_id, "-c", f'sandbox_mode="{sandbox}"', *policy,
                 "--skip-git-repo-check", "--json", "-o", str(last), "-"]
-    return [codex, "exec", "-C", project, "-s", sandbox, *policy, "--skip-git-repo-check",
-            "--json", "-o", str(last), "-"]
+    # --ignore-user-config skips $CODEX_HOME/config.toml (MCP servers, model defaults); auth is
+    # separate. Unmeasured: Codex quota was exhausted when it was added (2026-12-11).
+    return [codex, "exec", "-C", project, "-s", sandbox, *policy, *(["--ignore-user-config"] if lean else []),
+            "--skip-git-repo-check", "--json", "-o", str(last), "-"]
 
 
 def start(project: str, prompt: str, *, sandbox: str = "workspace-write", thread_id: str | None = None,
-          popen=subprocess.Popen) -> dict:
+          lean: bool = False, popen=subprocess.Popen) -> dict:
     project = str(Path(project).resolve())
     if not Path(project).is_dir():
         raise FileNotFoundError(project)
@@ -55,7 +58,7 @@ def start(project: str, prompt: str, *, sandbox: str = "workspace-write", thread
     job_id = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:8]
     folder = JOBS / job_id
     folder.mkdir(parents=True)
-    argv = build_command(resolve_codex(), project, sandbox, thread_id, folder / "last.txt")
+    argv = build_command(resolve_codex(), project, sandbox, thread_id, folder / "last.txt", lean=lean)
     (folder / "prompt.txt").write_text(prompt, encoding="utf-8")
     with open(folder / "prompt.txt", "rb") as stdin, open(folder / "events.jsonl", "wb") as out:
         try:

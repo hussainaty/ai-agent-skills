@@ -274,6 +274,15 @@ class CodexThreadTest(RelayBase):
         self.limits = (True, 5000.0)
         self.assertEqual(self.tick(), 'ran claude: pending')
 
+    def test_lean_option_adds_worker_flags(self):
+        from claude_adapter import LEAN_ARGS
+        base = {**self.state(), 'project': self.tmp.name, 'codex_thread': None}
+        self.assertFalse(set(LEAN_ARGS) & set(relay.command('claude', base, self.task)[1:]))
+        cmd = relay.command('claude', {**base, 'lean': True}, self.task)
+        self.assertEqual(cmd[-len(LEAN_ARGS):], LEAN_ARGS)
+        self.assertIn('--ignore-user-config', relay.command('codex', {**base, 'lean': True}, self.task))
+        self.assertNotIn('--ignore-user-config', relay.command('codex', base, self.task))
+
     def test_resume_command_and_prompt(self):
         cmd = relay.command('codex', {**self.state(), 'project': self.tmp.name}, self.task)
         self.assertEqual(cmd[1:4], ['exec', 'resume', 'th-1'])

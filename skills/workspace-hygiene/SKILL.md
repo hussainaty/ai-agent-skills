@@ -1,0 +1,64 @@
+---
+name: workspace-hygiene
+description: Open the right account's browser profile or CLI token on demand instead of keeping many accounts open, keep scratch work out of C:, and at the end of every task close the browsers and processes it opened and free RAM and disk. Use whenever a task needs a web dashboard or cloud account (Google, Supabase, Vercel, GitHub), creates scratch files, starts a dev server, or finishes.
+---
+
+# Workspace hygiene
+
+The machine has little free RAM and little space on C:. Open what a task needs when it needs it,
+and give everything back when the task ends. Scripts are in `scripts/` (Windows PowerShell 5.1).
+
+## Accounts: CLI first, then a browser profile
+
+1. **CLI with a per-account token** when the service has one: Vercel, Supabase, GitHub.
+   `scripts/ai-account.ps1 exec <account> -- vercel ls --scope <team>` puts that account's token in
+   the child command's environment only. Never print, log or copy a token. If the account has no
+   token, ask the user to run `ai-account.ps1 set <account> <vercel|supabase|github>` (hidden input,
+   encrypted with Windows DPAPI for their user) and continue with other work meanwhile.
+2. **Browser profile** when only the web UI will do. One Chrome profile per account context
+   (for example `client-a`, `client-b`, `client-b-staging`), stored in `D:\ai-browser\profiles`:
+   - `ai-browser.ps1 list` shows the profiles and which are open.
+   - `ai-browser.ps1 open <name> -Url <url>` starts it headless (low RAM). Add `-Headed` only when
+     the user wants to watch.
+   - `ai-browser.ps1 run <name> -- <agent-browser command>` drives it (`snapshot -i`, `click @e3`,
+     `fill`, `get text` ...).
+   - `ai-browser.ps1 close <name>` as soon as the browser work is done.
+   A missing profile needs the user once: `ai-browser.ps1 setup <name> -Url https://accounts.google.com,https://supabase.com/dashboard/sign-in,https://vercel.com/login`
+   opens a normal Chrome window on that profile and they sign in to its accounts. Sign-in is never
+   automated: Google may refuse sign-ins from automated browsers, and passwords stay with the user.
+   After that the agent opens the profile itself.
+3. Never close or drive the user's own Chrome window, and never use `--auto-connect` on it.
+
+## Scratch space
+
+Put every scratch file, clone, download and benchmark for a task in `D:\ai-scratch\<task>`, never
+directly under a drive root (`D:\name`) and never on C:. A folder directly under a drive root is
+protected from deletion by Claude Code's own safety check, so only the user could remove it.
+
+## At the end of every task
+
+Run `scripts/task-cleanup.ps1` once the result is verified and reported:
+
+```
+task-cleanup.ps1 -Browsers client-a -Pids 1234 -Scratch D:\ai-scratch\<task>
+```
+
+- It closes the named browser profiles (or `-AllBrowsers`; with neither it closes profiles idle
+  10+ minutes), stops the processes this task started and their children, deletes the task's
+  scratch folder, and reports free RAM and C:.
+- It refuses to stop agent sessions, editors, shells and system processes, and refuses `node`
+  processes that belong to agent tools. Pass only PIDs this task started. **Never stop the user's
+  running Claude Code sessions.**
+- When C: is below 20 GB free it runs `~/bin/ai-cleanup.ps1 -Force`, which clears only known
+  caches.
+- Keep anything the user asked for, and anything you are unsure about. Say in the final answer what
+  was closed and removed.
+
+A `SessionEnd` hook runs `ai-browser.ps1 sweep -IdleMinutes 15` as a backstop, so a profile left
+open by a session that ended is closed later without closing one another session is using.
+
+## Setup on a new machine
+
+Needs Chrome and `agent-browser` (`npm i -g agent-browser`). Data paths: `AI_BROWSER_HOME`
+(default `D:\ai-browser`), `AI_SCRATCH` (default `D:\ai-scratch`), `AI_CLEANUP_SCRIPT`
+(default `~\bin\ai-cleanup.ps1`). Account names, tokens and profiles stay on the machine, never in git.

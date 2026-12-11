@@ -93,13 +93,24 @@ async def claude_probe() -> dict[str, Any]:
 @server.tool()
 async def claude_start(project: str, prompt: str, authorized: bool = False,
                        model_use_authorized: bool = False, include_outcome: bool = False,
-                       max_outcome_chars: int = 2000) -> dict[str, Any]:
-    """Start a new Claude session only on explicit user request for this project and model use."""
+                       max_outcome_chars: int = 2000, lean: bool = True,
+                       permission_mode: str | None = None,
+                       allowed_tools: list[str] | None = None) -> dict[str, Any]:
+    """Start a new Claude session only on explicit user request for this project and model use.
+
+    lean=True (default) starts a scoped worker without user settings, MCP servers or skills
+    (about 80% fewer input tokens, measured); put every rule it needs in the prompt.
+    lean=False loads the full user setup, for a session that continues a whole task.
+    A lean worker runs with permission_mode acceptEdits unless given another mode
+    (bypassPermissions is refused); allowed_tools pre-approves its test commands,
+    e.g. ["Bash(python -m pytest*)"], since nobody can answer a prompt.
+    """
     if authorized is not True or model_use_authorized is not True:
         raise PermissionError('specific new session and model use must be authorized')
     return await asyncio.to_thread(claude_adapter.start_session, project, prompt,
         authorized=True, model_use_authorized=True, include_outcome=include_outcome,
-        max_outcome_chars=max_outcome_chars)
+        max_outcome_chars=max_outcome_chars, lean=lean, permission_mode=permission_mode,
+        allowed_tools=allowed_tools)
 
 
 @server.tool()
@@ -151,17 +162,20 @@ async def claude_tag(project: str, session_id: str, tag: str | None, authorized:
 @server.tool()
 async def codex_task_start(project: str, prompt: str, authorized: bool = False,
                            model_use_authorized: bool = False, sandbox: str = 'workspace-write',
-                           thread_id: str | None = None) -> dict[str, Any]:
+                           thread_id: str | None = None, lean: bool = False) -> dict[str, Any]:
     """Delegate one complete work package to Codex as a background job; returns a job_id at once.
 
     Send one comprehensive brief (goal, files, acceptance criteria, test commands, stop conditions),
     not many small tasks. thread_id continues an existing Codex chat instead of starting a new one.
     sandbox is 'workspace-write' (edits inside project) or 'read-only' (review/research).
+    lean=True adds --ignore-user-config (no config.toml MCP servers or model defaults) to a new
+    job; its token effect is not yet measured.
     """
     if authorized is not True or model_use_authorized is not True:
         raise PermissionError('delegating to Codex and its model use must be authorized')
     import codex_jobs
-    return await asyncio.to_thread(codex_jobs.start, project, prompt, sandbox=sandbox, thread_id=thread_id)
+    return await asyncio.to_thread(codex_jobs.start, project, prompt, sandbox=sandbox, thread_id=thread_id,
+                                   lean=lean)
 
 
 @server.tool()

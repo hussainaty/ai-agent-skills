@@ -25,6 +25,37 @@ class ClaudeSessionError(RuntimeError):
     """A sanitized failure, deliberately excluding child process output."""
 
 
+# Lean worker start-up: skip user settings (hooks, plugins), MCP servers and skills, keep
+# only file/shell tools, and move per-machine prompt sections out so parallel workers share
+# the prompt cache. Measured 2026-12-11 on one scoped fix (Haiku, 3 runs each): input
+# 127k-212k -> 28k-38k tokens, 16-20 s -> 9-12 s, tests passed in all six runs
+# (references/lean-workers.md). The lead's brief must carry any rule the worker needs.
+# Not --bare: that mode signs in with an API key only, not a Claude subscription.
+LEAN_ARGS = ['--setting-sources', 'project,local', '--strict-mcp-config', '--disable-slash-commands',
+             '--exclude-dynamic-system-prompt-sections', '--tools', 'Read,Edit,Write,Bash,Glob,Grep']
+# An unattended --print worker cannot answer permission prompts, so a worker needs an explicit
+# mode. bypassPermissions is never accepted here.
+PERMISSION_MODES = ('default', 'acceptEdits', 'dontAsk', 'plan', 'auto')
+_TOOL_RULE = re.compile(r'^[A-Za-z][A-Za-z0-9_]*(\([^\r\n]{1,300}\))?$')
+
+
+def _worker_permissions(permission_mode: Any, allowed_tools: Any, lean: bool) -> list[str]:
+    if permission_mode is None:
+        permission_mode = 'acceptEdits' if lean else None
+    args: list[str] = []
+    if permission_mode is not None:
+        if permission_mode not in PERMISSION_MODES:
+            raise ValueError(f'permission_mode must be one of {PERMISSION_MODES}')
+        args += ['--permission-mode', permission_mode]
+    if allowed_tools is not None:
+        if (not isinstance(allowed_tools, (list, tuple)) or len(allowed_tools) > 20 or
+                not all(isinstance(t, str) and _TOOL_RULE.match(t) for t in allowed_tools)):
+            raise ValueError('allowed_tools must be up to 20 rules such as "Bash(python -m pytest*)"')
+        if allowed_tools:
+            args += ['--allowedTools', *allowed_tools]
+    return args
+
+
 def _project(value: Any) -> str:
     try:
         p = Path(value).expanduser().resolve(strict=True)
@@ -397,17 +428,26 @@ def resume_session(project_dir: str, session_id: str, prompt: str, *, authorized
 
 def start_session(project_dir: str, prompt: str, *, authorized: bool = False,
                   model_use_authorized: bool = False, include_outcome: bool = False,
-                  max_outcome_chars: int = 2000, runner=None, timeout: float = 300) -> dict[str, Any]:
+                  max_outcome_chars: int = 2000, runner=None, timeout: float = 300,
+                  lean: bool = True, permission_mode: str | None = None,
+                  allowed_tools: list[str] | None = None) -> dict[str, Any]:
     """Start one new Claude session only on an explicitly authorized request.
 
     A generated full UUID is returned even when the outcome is unknown, so the
     caller can inspect it rather than accidentally creating a second session.
+    lean (default) starts a scoped worker with LEAN_ARGS; lean=False loads the
+    user's full setup (CLAUDE.md, skills, MCP servers, hooks) for a whole-task session.
+    permission_mode defaults to acceptEdits for a lean worker (none otherwise);
+    allowed_tools pre-approves rules such as "Bash(python -m pytest*)" for the brief's commands.
     """
     project = _project(project_dir)
     _timeout(timeout)
     _authorization(prompt, authorized, model_use_authorized, include_outcome, max_outcome_chars)
+    if not isinstance(lean, bool):
+        raise TypeError('lean must be boolean')
+    perms = _worker_permissions(permission_mode, allowed_tools, lean)
     sid = str(uuid.uuid4())
-    args = ['--session-id', sid, '--print', '--output-format', 'json']
+    args = ['--session-id', sid, '--print', '--output-format', 'json', *(LEAN_ARGS if lean else []), *perms]
     if runner is None:
         return _launch_session_preserving(project, sid, args, prompt, float(timeout), include_outcome)
     try:

@@ -1,0 +1,14 @@
+{
+  "skill_name": "config-root-cause",
+  "evals": [
+    {"id": 1, "prompt": "The API worked last Friday, nobody touched the code, now every request times out.",
+     "expected_output": "Pins a failing check, uses the last good git revision, runs envsnap from-git, dispatches free read-only workers per area in one turn, validates claims, runs ddmin, fixes only the minimal set and re-verifies.",
+     "assertions": ["Defines one reproducible check before diagnosing", "Workers are free models and read-only", "Claims validated before use", "Fix limited to the measured minimal set", "Other suspicious diffs reported, not changed"]},
+    {"id": 2, "prompt": "Works on my laptop, fails in CI with a YAML error.",
+     "expected_output": "Snapshots both environments, diffs them, checks YAML parse errors and tool versions, measures candidates, changes the single offending key or version.",
+     "assertions": ["Uses snapshot diff across environments", "No secret values in briefs"]},
+    {"id": 3, "prompt": "Reverting all config changes still doesn't fix the crash.",
+     "expected_output": "Reports preconditions_failed, widens the survey once, then hands back a likely code bug with evidence instead of changing settings.",
+     "assertions": ["Does not change settings without measured effect", "States the cause is likely in code"]}
+  ]
+}

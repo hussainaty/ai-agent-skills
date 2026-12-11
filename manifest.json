@@ -13,14 +13,24 @@
       "tree_sha256": "5fd408633359e859103a8ea059687a638d5ec3f933938a7e46011055924a9790"
     },
     {
+      "name": "cad-agent",
+      "description": "Lets any coding agent design parts for AutoCAD, Autodesk Inventor, Blender and 3D printing from one checked design spec - real dimensions, volume, mass, wall thickness and printer fit computed first, then a DXF drawing and AutoLISP solid for AutoCAD, a self-verifying Inventor COM script, a Blender preview and an STL whose mesh is checked against the math. Also routes to vetted live MCP connectors when AutoCAD or Inventor is installed. Use for mechanical parts, brackets, plates, flanges, enclosures, fixtures and 3D-print jobs, or when the user wants an agent to work inside AutoCAD or Inventor.",
+      "tree_sha256": "21077b300c899bf19b8fd7bb8e48eb13651d5885cc822b03db10d0f3a226bd2e"
+    },
+    {
       "name": "client-profiling",
       "description": "Builds private, per-client profiles from a CRM export (xlsx or csv) and the project's own product docs - archetype, decision unit, needs mapped to product capabilities, deal risks, recommended pitch, and scope control - so sales follow-ups and engineering requirements reflect each client. Use when the user shares a CRM, lead list, or client notes and asks to profile, segment, prioritize, or prepare for clients, or when the engineering workflow needs client context. Keeps all client data local and out of repositories.",
       "tree_sha256": "62222a8cd49edb4550607daff576a3dff033abc33b05fb83ce2db91ec04b714d"
     },
     {
+      "name": "config-root-cause",
+      "description": "Diagnoses a brownfield failure whose cause may not be in the code - a dependency version or lock file, environment variable, config or YAML file, server or runtime setting, build/CI setting, permission or data state. Free-model workers survey each area read-only in parallel; the supervisor validates their claims, measures which changes cause the failure with delta debugging, and fixes only the smallest set of changes that resolves that one issue. Use when something \"worked before\", works on one machine but not another, broke after an upgrade or deploy, or fails without a code change.",
+      "tree_sha256": "c7cc2f79790a2539adc79b55c2194f7c446c002c05da447038e96aa20fb5dfcf"
+    },
+    {
       "name": "engineering-workflow",
       "description": "Run a proportionate end-to-end engineering workflow for substantial builds, changes and releases, using existing context, risk-based review and verification, and human decisions only when needed.",
-      "tree_sha256": "202af3f1a76cc0d5eda103be95dc546e16d21b655b8eaf7314b7bfc1f8ccfb66"
+      "tree_sha256": "a54905b00f6a77fb38aa1b97450ab9dc506c460926197d4f12c01cced1380643"
     },
     {
       "name": "global-memory-recovery",
@@ -45,7 +55,7 @@
     {
       "name": "session-supervisor",
       "description": "Manage related coding-agent sessions from one supervisor, delegate implementation and testing to suitable workers, and review their results.",
-      "tree_sha256": "e32bf7633ed7058d5ddde5d8f679ee6220c13a108033bd439c5b08a5de69c649"
+      "tree_sha256": "4a5af00de05f9d00500fb5d274b00f7b967f4e49b5cd7f8e67d8f831d0744133"
     },
     {
       "name": "session-wrap-up",
@@ -58,6 +68,11 @@
       "tree_sha256": "f70fcffe15dbdcc6444b3a197212a9e0d7962caec058e86cfd6910bc03eb875b"
     },
     {
+      "name": "workflow-all",
+      "description": "Sends one standing instruction to every Claude Code session currently running on this machine, telling each to carry on its own current task under the user's engineering workflow (engineering-workflow skill) without restarting or dropping work. Runs only when the user types /workflow-all; an optional argument adds a note to the message. Reports which sessions received, held or refused it.",
+      "tree_sha256": "aa21e7f1e422fcfe1486c72263ffe95c56037c6a71264b2d2bedc1635926d3d0"
+    },
+    {
       "name": "workflow-preflight",
       "description": "Route a substantive coding, research, cross-agent, or production request before work begins. Select the smallest compatible set of installed skills, or explicitly conclude that no specialized skill is needed; discover an online skill only for a real capability gap. Use before work that may benefit from repository context, public research, implementation, verification, or external systems. Do not use for a direct factual answer, simple calculation, or isolated rewrite.",
       "tree_sha256": "6dc6f695bd192047c4318f0d7f476ba172234c89853477908007b80f8a0a93ee"
@@ -66,6 +81,11 @@
       "name": "working-context-notebook",
       "description": "Keeps an editable working notebook (goal, exact facts with sources, tracker, notes, next step) beside an untouched raw log, validates and checkpoints every edit, and reads the accepted revision back at each phase boundary and after any context compaction, so an exact value read early in a long task is still correct at the end. Use as the main working flow for any multi-step task - long coding or debugging sessions, deep research, log analysis, and coordinating subagents - and whenever another skill runs for more than a few steps. Not for a direct answer, a simple calculation, or a one-step edit, and not a replacement for memory across sessions.",
       "tree_sha256": "07fd45571435243e8e2bdb6946314b813202ddc8be6bff916adb8aa3e4833b69"
+    },
+    {
+      "name": "workspace-hygiene",
+      "description": "Open the right account's browser profile or CLI token on demand instead of keeping many accounts open, keep scratch work out of C:, and at the end of every task close the browsers and processes it opened and free RAM and disk. Use whenever a task needs a web dashboard or cloud account (Google, Supabase, Vercel, GitHub), creates scratch files, starts a dev server, or finishes.",
+      "tree_sha256": "05d4f04a295a3d65d615b9885a4081070cdb5249e8eafd9f0593c31c397c1989"
     }
   ]
 }

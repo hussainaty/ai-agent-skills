@@ -171,9 +171,34 @@ class ClaudeAdapterTests(unittest.TestCase):
             result=m.start_session(self.root,'private prompt',runner=runner,authorized=True,model_use_authorized=True)
         self.assertEqual(result['state'],'completed')
         argv,kw=runner.calls[0]
-        self.assertEqual(argv[1:],['--session-id',ID,'--print','--output-format','json'])
+        self.assertEqual(argv[1:],['--session-id',ID,'--print','--output-format','json',*m.LEAN_ARGS,
+                                   '--permission-mode','acceptEdits'])
         self.assertNotIn('private prompt',str(argv))
         self.assertEqual(kw['input'],'private prompt')
+    def test_lean_worker_flags_and_full_setup_option(self):
+        self.assertIn('--strict-mcp-config',m.LEAN_ARGS)
+        self.assertIn('--disable-slash-commands',m.LEAN_ARGS)
+        self.assertNotIn('--bare',m.LEAN_ARGS)  # --bare cannot use a subscription login
+        self.assertEqual(m.LEAN_ARGS[m.LEAN_ARGS.index('--setting-sources')+1],'project,local')
+        runner=Runner(response={'session_id':ID,'subtype':'success','is_error':False})
+        with mock.patch.object(m.uuid,'uuid4',return_value=ID):
+            m.start_session(self.root,'x',runner=runner,authorized=True,model_use_authorized=True,lean=False)
+        self.assertEqual(runner.calls[0][0][1:],['--session-id',ID,'--print','--output-format','json'])
+        with self.assertRaises(TypeError):
+            m.start_session(self.root,'x',runner=Runner(),authorized=True,model_use_authorized=True,lean='yes')
+    def test_worker_permissions_are_explicit_and_bounded(self):
+        runner=Runner(response={'session_id':ID,'subtype':'success','is_error':False})
+        with mock.patch.object(m.uuid,'uuid4',return_value=ID):
+            m.start_session(self.root,'x',runner=runner,authorized=True,model_use_authorized=True,
+                            permission_mode='dontAsk',allowed_tools=['Bash(python -m pytest*)','Read'])
+        argv=runner.calls[0][0]
+        self.assertEqual(argv[-5:],['--permission-mode','dontAsk','--allowedTools','Bash(python -m pytest*)','Read'])
+        for bad in ({'permission_mode':'bypassPermissions'},{'allowed_tools':'Bash'},
+                    {'allowed_tools':['Bash(x)\nRead']},{'allowed_tools':['1bad']}):
+            runner=Runner()
+            with self.assertRaises(ValueError):
+                m.start_session(self.root,'x',runner=runner,authorized=True,model_use_authorized=True,**bad)
+            self.assertFalse(runner.calls)
     def test_new_session_timeout_preserves_id_and_never_retries(self):
         runner=Runner(resume_error=subprocess.TimeoutExpired('x',1))
         with mock.patch.object(m.uuid,'uuid4',return_value=ID):

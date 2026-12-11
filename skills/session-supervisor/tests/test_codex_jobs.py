@@ -48,8 +48,15 @@ class CodexJobsTest(unittest.TestCase):
         argv, kwargs, stdin = self.launched[0]
         self.assertEqual(argv[:4], ['codex.exe', 'exec', '-C', str(self.project.resolve())])
         self.assertIn('workspace-write', argv)
+        self.assertNotIn('--ignore-user-config', argv)
         self.assertEqual((stdin, kwargs['cwd']), ('do the work', str(self.project.resolve())))
         self.assertEqual(job['status'], 'running')
+
+    def test_lean_skips_user_config_for_new_jobs_only(self):
+        self.start(lean=True)
+        self.assertIn('--ignore-user-config', self.launched[0][0])
+        self.start(lean=True, thread_id='th-9')
+        self.assertNotIn('--ignore-user-config', self.launched[1][0])
 
     def test_resume_thread_uses_exec_resume(self):
         self.start(thread_id='th-9', sandbox='read-only')

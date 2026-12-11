@@ -1,0 +1,14 @@
+{
+  "skill_name": "workflow-all",
+  "evals": [
+    {"id": 1, "prompt": "/workflow-all",
+     "expected_output": "Lists peer sessions, sends the standard message to each in one turn, reports a per-session delivery table.",
+     "assertions": ["Skips its own session", "Sends to idle and busy peers", "Does not claim compliance from delivery", "Does not poll or resend"]},
+    {"id": 2, "prompt": "/workflow-all focus on finishing tests first",
+     "expected_output": "Same broadcast with a final 'Note from the user: focus on finishing tests first' line.",
+     "assertions": ["User note appended verbatim", "Standard message unchanged otherwise"]},
+    {"id": 3, "prompt": "/workflow-all (a Codex session is running)",
+     "expected_output": "Broadcasts to Claude peers only and states Codex picks up the workflow from AGENTS.md at next start.",
+     "assertions": ["Does not interrupt or restart Codex", "States the Codex limitation"]}
+  ]
+}

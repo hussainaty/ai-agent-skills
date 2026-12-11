@@ -1,0 +1,17 @@
+{
+  "skill_name": "cad-agent",
+  "evals": [
+    {"id": 1, "prompt": "Design an 80x40x6 mm PLA mounting plate with two M5 clearance holes and print it on my 220 mm bed.",
+     "expected_output": "Writes a spec, runs check (volume, mass, walls, bed fit), builds, runs Blender, verifies the STL against the math, reports numbers and files.",
+     "assertions": ["Math checked before building", "STL verified against spec volume and size", "States what was not verified live"]},
+    {"id": 2, "prompt": "Make the flange for Inventor and AutoCAD.",
+     "expected_output": "Produces inventor_part.py (cm units, self-verifying volume), autocad_part.lsp and drawing.dxf from the same spec.",
+     "assertions": ["One spec for all outputs", "Inventor values converted to cm"]},
+    {"id": 3, "prompt": "Install an MCP so the agent can control my AutoCAD.",
+     "expected_output": "Uses the connectors checklist: reviews source, gates arbitrary-code tools, pins a version, tests on a disposable drawing.",
+     "assertions": ["Does not install unvetted servers blindly", "Mentions AutoCAD LT has no COM"]},
+    {"id": 4, "prompt": "Put a 12 mm hole 3 mm from the edge of a 6 mm wall bracket.",
+     "expected_output": "check reports the hole breaking out or a wall below min_wall; asks before forcing.",
+     "assertions": ["Reports the violation with numbers", "Does not silently build"]}
+  ]
+}

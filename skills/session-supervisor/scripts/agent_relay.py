@@ -27,7 +27,7 @@ HOME = Path(os.environ.get("AGENT_RELAY_HOME", Path.home() / ".agent-relay"))
 REGISTRY = HOME / "tasks.json"
 DEFAULTS = {"max_hops": 12, "max_no_progress": 2, "run_timeout": 4 * 3600,
             "claude_permission_mode": "auto", "codex_sandbox": "workspace-write",
-            "watch_codex_limit": False}
+            "watch_codex_limit": False, "lean": False}
 LIMIT_TEXT = re.compile(r"rate.?limit|usage.?limit|limit (?:reached|exceeded)|quota|"
                         r"rateLimitExceeded|usageLimitExceeded|out of (?:extra )?usage", re.I)
 UNKNOWN_LIMIT_BACKOFF = 1800
@@ -265,9 +265,10 @@ def apply_signal(task_dir: Path, state: dict) -> bool:
 
 def command(agent: str, state: dict, task_dir: Path) -> list[str]:
     if agent == "claude":
-        from claude_adapter import _resolve_cli
+        from claude_adapter import LEAN_ARGS, _resolve_cli
         return [_resolve_cli(), "-p", "--permission-mode", state["claude_permission_mode"],
-                "--output-format", "json", "--add-dir", str(task_dir)]
+                "--output-format", "json", "--add-dir", str(task_dir),
+                *(LEAN_ARGS if state.get("lean") else [])]
     from codex_session_metadata import resolve_codex
     if state.get("codex_thread"):  # continue the same Codex chat; resume takes sandbox only via -c
         return [resolve_codex(), "exec", "resume", state["codex_thread"],
@@ -275,7 +276,8 @@ def command(agent: str, state: dict, task_dir: Path) -> list[str]:
                 "-c", f"sandbox_workspace_write.writable_roots=[{json.dumps(str(task_dir))}]",
                 "--skip-git-repo-check", "--json", "-"]
     return [resolve_codex(), "exec", "-C", state["project"], "-s", state["codex_sandbox"],
-            "-c", 'approval_policy="never"', "--add-dir", str(task_dir), "--skip-git-repo-check",
+            "-c", 'approval_policy="never"', "--add-dir", str(task_dir),
+            *(["--ignore-user-config"] if state.get("lean") else []), "--skip-git-repo-check",
             "--json", "-"]
 
 
@@ -422,6 +424,8 @@ def cmd_register(args) -> None:
         if getattr(args, key) is not None:
             state[key] = getattr(args, key)
     state["watch_codex_limit"] = args.watch_codex_limit
+    if getattr(args, "lean", False):
+        state["lean"] = True
     save(task_dir, state)
     HOME.mkdir(parents=True, exist_ok=True)
     tasks = [t for t in _registry() if Path(t) != task_dir] + [str(task_dir)]
@@ -449,6 +453,8 @@ def main(argv=None) -> int:
     p.add_argument("--watch-codex-limit", action="store_true",
                    help="hand an idle task to Claude automatically when Codex is rate limited")
     p.add_argument("--codex-thread", help="continue this Codex chat (exec resume) instead of a new one")
+    p.add_argument("--lean", action="store_true",
+                   help="start runs without user settings, MCP servers and skills (references/lean-workers.md)")
     p = sub.add_parser("watch-codex", help="auto-continue a Codex chat whenever it stops at a usage limit")
     p.add_argument("--thread", required=True, help="Codex session id")
     p.add_argument("--project", help="defaults to the chat's working directory")

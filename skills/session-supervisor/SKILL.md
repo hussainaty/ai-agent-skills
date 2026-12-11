@@ -12,6 +12,7 @@ Coordinate the user's task from one higher-level session. Keep the user's normal
 1. Discover the actual Codex, Claude Code, OpenCode and Hermes tools and models available on this host. Verify authentication, current pricing, tool access and suitability for the particular job; a free or large model is not automatically a good worker. Prefer OpenCode for suitable normal implementation and use Hermes or another available model for assistance or review when it fits. Do not silently switch to a paid route.
 2. Find the relevant project and existing session using supported host tools and authorized metadata. Choose based on actual task context, not assumed access. Create a new user-visible Codex chat only when the user explicitly requests one; use available internal worker sessions for subtasks within host rules.
 3. Keep the same worker session open and reuse its ID for all related tasks, fixes and follow-up reviews so it retains useful context. Do not close it merely because a task iteration finished. Start a separate session for an unrelated project or substantially unrelated context. Preserve IDs, project scope and state across handoffs; if a session is unavailable, say so rather than inventing continuity.
+4. One lead per project: this supervisor is the project's lead session and the only one that edits shared files or merges results. Related tasks in the project become workers under it, not additional full sessions.
 
 ## Delegate the work, then review
 
@@ -21,6 +22,35 @@ Coordinate the user's task from one higher-level session. Keep the user's normal
 - Wait for completion or a genuine blocker before reviewing. Prefer a completion notification or the longest practical blocking wait offered by the tool; if polling is necessary, use infrequent, bounded, compact status checks without additional model prompts. A wait timeout is not completion or cancellation: continue waiting on the same job, not dispatching a duplicate. Respond promptly to permission requests and real blockers. Request one compact final result: changed files, commands and actual test results, remaining issues and questions. Do not repeatedly retrieve full transcripts.
 - The higher-level model independently inspects the result and relevant diff/evidence, reviews architecture and edge cases, and runs or requests proportionate independent checks. If it finds a missed issue, refine the plan and send the correction back to the same related worker session. The supervisor, not the worker's self-report, decides acceptance.
 - If a nonblocking problem in this skill is discovered, record it, finish the user's main task, then fix and verify the skill within the user's authorization. If the problem blocks safe or correct work, report it and address it before continuing.
+
+## Parallel workers through T3 Code
+
+When T3 Code is installed (`~/.t3/bin/t3.cmd` or `t3` on PATH), it is the default
+runner for independent work packages. Use `scripts/t3_dispatch.py`:
+1. `providers` to see who has headroom;
+2. `run tasks.json --project <repo>` for parallel threads, one git worktree each,
+   that return schema-bound results;
+3. review each worktree's diff and rerun its tests;
+4. `apply` to bring a reviewed result in unstaged;
+5. `cleanup` to remove the worktree.
+
+Read [T3](references/t3.md) before the first run in a session. Use a single
+Codex or Claude session as above when the packages share files or need one
+retained context.
+
+## Lean workers
+
+`claude_start` starts a worker lean by default: no user settings or hooks, no
+MCP servers, no skill list, and file and shell tools only. On one measured fix
+this cut input from 127k-212k to 28k-38k tokens and time by about 45%, with
+tests passing in every run. The worker no longer sees CLAUDE.md rules or
+skills, so its brief must state every rule it needs (scope, tests, no commits).
+Pass `lean=false` only for a session that continues a whole task in the user's
+workflow. The relay takes `register --lean`. Codex jobs take `lean=true`
+(`--ignore-user-config`); that one is not yet measured. T3 cannot pass these
+flags, so its threads load the full setup: use T3 for parallel writers that
+need worktrees, and lean `claude_start` for single scoped or read-only
+workers. Details and the measurement: [lean workers](references/lean-workers.md).
 
 ## Rate limits and token use
 
