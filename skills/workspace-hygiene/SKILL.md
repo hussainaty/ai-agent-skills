@@ -16,7 +16,11 @@ and give everything back when the task ends. Scripts are in `scripts/` (Windows 
    token, ask the user to run `ai-account.ps1 set <account> <vercel|supabase|github>` (hidden input,
    encrypted with Windows DPAPI for their user) and continue with other work meanwhile.
    Read `D:\ai-browser\accounts.md` first: it maps each account to its projects, URLs and team
-   scopes on this machine (local only, no secrets). Add to it when the user names a new project.
+   scopes on this machine (local only, no secrets), and lists projects that are forbidden. Add to
+   it when the user names a new project.
+   A token often reaches a shared team that holds other people's projects. Address only the
+   projects the user named, always by name; never run team-wide listings (`vercel project ls`,
+   `vercel ls` without a project, team env or domain lists), whose output would show the rest.
 2. **Browser profile** when only the web UI will do. One Chrome profile per account context
    (for example `client-a`, `client-b`, `client-b-staging`), stored in `D:\ai-browser\profiles`:
    - `ai-browser.ps1 list` shows the profiles and which are open.
