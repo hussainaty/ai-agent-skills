@@ -6,12 +6,15 @@
 #   exec <account> -- <command> [args]  run one command with that account's tokens in its env
 #                                     (the -- keeps the command's own -flags away from this script)
 #   list                              accounts and services that have a token (names only)
+#   import <file>                     the USER fills a file of lines  account.service=token ; every
+#                                     filled line is encrypted, then the file is overwritten and deleted
 #
 # Services and the variable each sets: vercel=VERCEL_TOKEN, supabase=SUPABASE_ACCESS_TOKEN,
-# github=GH_TOKEN. Data: $env:AI_BROWSER_HOME\tokens (default D:\ai-browser\tokens).
+# github=GH_TOKEN; any other service name sets <SERVICE>_TOKEN.
+# Data: $env:AI_BROWSER_HOME\tokens (default D:\ai-browser\tokens).
 
 param(
-    [Parameter(Position = 0, Mandatory = $true)] [ValidateSet('set', 'exec', 'list')] [string]$Action,
+    [Parameter(Position = 0, Mandatory = $true)] [ValidateSet('set', 'exec', 'list', 'import')] [string]$Action,
     [Parameter(Position = 1)] [string]$Account,
     [Parameter(Position = 2, ValueFromRemainingArguments = $true)] [string[]]$Rest = @()
 )
@@ -24,15 +27,21 @@ $Dir = Join-Path $Home_ 'tokens'
 function Assert-Name([string]$n, [string]$what) {
     if ($n -notmatch '^[a-z0-9][a-z0-9-]{0,39}$') { throw "$what must be lowercase letters, digits and '-' (got '$n')" }
 }
+function Get-Var([string]$service) {
+    if ($Vars.ContainsKey($service)) { return $Vars[$service] }
+    return ($service.ToUpper() -replace '-', '_') + '_TOKEN'
+}
+function Save-Token([string]$account, [string]$service, [Security.SecureString]$secure) {
+    New-Item -ItemType Directory -Force -Path $Dir | Out-Null
+    $secure | ConvertFrom-SecureString | Set-Content -Path (Join-Path $Dir "$account.$service.dpapi") -Encoding ASCII
+}
 
 switch ($Action) {
     'set' {
         Assert-Name $Account 'account'
         $service = $Rest[0]
-        if (-not $Vars.ContainsKey($service)) { throw "service must be one of: $($Vars.Keys -join ', ')" }
-        New-Item -ItemType Directory -Force -Path $Dir | Out-Null
-        $secure = Read-Host -AsSecureString "Token for $service ($Account)"
-        $secure | ConvertFrom-SecureString | Set-Content -Path (Join-Path $Dir "$Account.$service.dpapi") -Encoding ASCII
+        Assert-Name $service 'service'
+        Save-Token $Account $service (Read-Host -AsSecureString "Token for $service ($Account)")
         Write-Output "saved $service token for $Account"
     }
     'exec' {
@@ -44,8 +53,7 @@ switch ($Action) {
         try {
             foreach ($f in $files) {
                 $service = $f.BaseName.Split('.')[1]
-                if (-not $Vars.ContainsKey($service)) { continue }
-                $var = $Vars[$service]
+                $var = Get-Var $service
                 $saved[$var] = [Environment]::GetEnvironmentVariable($var, 'Process')
                 $plain = [Runtime.InteropServices.Marshal]::PtrToStringBSTR(
                     [Runtime.InteropServices.Marshal]::SecureStringToBSTR((Get-Content $f.FullName | ConvertTo-SecureString)))
@@ -60,6 +68,30 @@ switch ($Action) {
         } finally {
             foreach ($k in $saved.Keys) { [Environment]::SetEnvironmentVariable($k, $saved[$k], 'Process') }
         }
+    }
+    'import' {
+        $file = $Account
+        if (-not $file -or -not (Test-Path -LiteralPath $file -PathType Leaf)) { throw 'usage: ai-account.ps1 import <file>' }
+        $lines = Get-Content -LiteralPath $file
+        $n = 0; $bad = @()
+        foreach ($line in $lines) {
+            $l = $line.Trim()
+            if (-not $l -or $l.StartsWith('#')) { continue }
+            $i = $l.IndexOf('=')
+            if ($i -lt 1) { $bad += '(line without =)'; continue }
+            $key = $l.Substring(0, $i).Trim(); $value = $l.Substring($i + 1).Trim().Trim('"')
+            if (-not $value) { continue }
+            $parts = $key.Split('.')
+            if ($parts.Count -ne 2 -or $parts[0] -notmatch '^[a-z0-9][a-z0-9-]{0,39}$' -or $parts[1] -notmatch '^[a-z0-9][a-z0-9-]{0,39}$') { $bad += $key; continue }
+            Save-Token $parts[0] $parts[1] (ConvertTo-SecureString $value -AsPlainText -Force)
+            Write-Output "saved $($parts[1]) token for $($parts[0])"; $n++
+        }
+        # Overwrite the plain text before deleting, so no readable copy stays on disk.
+        $len = (Get-Item -LiteralPath $file).Length
+        [IO.File]::WriteAllBytes((Resolve-Path -LiteralPath $file).Path, (New-Object byte[] ([Math]::Max($len, 1))))
+        Remove-Item -LiteralPath $file -Force
+        Write-Output "imported $n token(s); file deleted"
+        if ($bad.Count) { Write-Output "skipped (bad name): $($bad -join ', ')" }
     }
     'list' {
         Get-ChildItem -Path $Dir -Filter '*.dpapi' -ErrorAction SilentlyContinue |

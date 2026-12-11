@@ -8,21 +8,33 @@ description: Open the right account's browser profile or CLI token on demand ins
 The machine has little free RAM and little space on C:. Open what a task needs when it needs it,
 and give everything back when the task ends. Scripts are in `scripts/` (Windows PowerShell 5.1).
 
-## Accounts: CLI first, then a browser profile
+## Accounts: CLI first, then the visible browser
 
 1. **CLI with a per-account token** when the service has one: Vercel, Supabase, GitHub.
    `scripts/ai-account.ps1 exec <account> -- vercel ls --scope <team>` puts that account's token in
    the child command's environment only. Never print, log or copy a token. If the account has no
    token, ask the user to run `ai-account.ps1 set <account> <vercel|supabase|github>` (hidden input,
-   encrypted with Windows DPAPI for their user) and continue with other work meanwhile.
+   encrypted with Windows DPAPI for their user) and continue with other work meanwhile. Several
+   tokens at once: the user fills a file of `account.service=token` lines and runs
+   `ai-account.ps1 import <file>`. That encrypts each line, then wipes and deletes the file. Services
+   other than vercel, supabase and github set `<SERVICE>_TOKEN`.
    Read `D:\ai-browser\accounts.md` first: it maps each account to its projects, URLs and team
    scopes on this machine (local only, no secrets), and lists projects that are forbidden. Add to
    it when the user names a new project.
    A token often reaches a shared team that holds other people's projects. Address only the
    projects the user named, always by name; never run team-wide listings (`vercel project ls`,
    `vercel ls` without a project, team env or domain lists), whose output would show the rest.
-2. **Browser profile** when only the web UI will do. One Chrome profile per account context
-   (for example `client-a`, `client-b`, `client-b-staging`), stored in `D:\ai-browser\profiles`:
+2. **The user's own Chrome, visibly, through Claude in Chrome** when only the web UI will do.
+   This is the default. Claude Code's Chrome integration (`claude --chrome`, or turned on for good
+   with `/chrome`) drives a visible window in the user's real, signed-in profile. Before acting on a
+   site it asks ("Claude in Chrome wants to ..."). At login pages and captchas it stops for the user.
+   `accounts.md` names which Chrome profile holds which project's accounts. The extension must be
+   installed in that profile and signed in to the same Claude account as the session. With several
+   browsers connected, `/chrome` chooses one.
+   Before a browser task, say which profile, site and steps, and wait for the user's yes.
+   Close the tabs you opened when you are done.
+3. **Headless fallback**, only when the user approves running unseen. These are separate Chrome
+   profiles (for example `client-a`, `client-b`), stored in `D:\ai-browser\profiles`:
    - `ai-browser.ps1 list` shows the profiles and which are open.
    - `ai-browser.ps1 open <name> -Url <url>` starts it headless (low RAM). Add `-Headed` only when
      the user wants to watch.
@@ -33,8 +45,9 @@ and give everything back when the task ends. Scripts are in `scripts/` (Windows 
    opens a normal Chrome window on that profile and they sign in to its accounts. Sign-in is never
    automated: Google may refuse sign-ins from automated browsers, and passwords stay with the user.
    After that the agent opens the profile itself.
-3. Never close or drive the user's own Chrome window, and never use `--auto-connect` on it.
-4. Do not pass an existing Chrome profile name (`--profile "Profile 4"`) to agent-browser to borrow
+4. Outside the Claude in Chrome extension, never close or drive the user's own Chrome window, and
+   never use `--auto-connect` on it.
+5. Do not pass an existing Chrome profile name (`--profile "Profile 4"`) to agent-browser to borrow
    the user's logins. It copies the profile (about 0.5 GB) into TEMP, which is on C:, and the
    copy is signed out: Chrome encrypts sign-in cookies so they work only in the original profile
    folder (tested 2026-12-11 with Google, GitHub and Vercel). Use the profiles `setup` creates.
