@@ -86,12 +86,16 @@ switch ($Action) {
             Save-Token $parts[0] $parts[1] (ConvertTo-SecureString $value -AsPlainText -Force)
             Write-Output "saved $($parts[1]) token for $($parts[0])"; $n++
         }
+        if ($bad.Count) {
+            Write-Output "saved $n token(s); NOT deleting the file because these lines have bad names: $($bad -join ', ')"
+            Write-Output 'fix them (lowercase account.service=token) and import again'
+            exit 1
+        }
         # Overwrite the plain text before deleting, so no readable copy stays on disk.
         $len = (Get-Item -LiteralPath $file).Length
         [IO.File]::WriteAllBytes((Resolve-Path -LiteralPath $file).Path, (New-Object byte[] ([Math]::Max($len, 1))))
         Remove-Item -LiteralPath $file -Force
         Write-Output "imported $n token(s); file deleted"
-        if ($bad.Count) { Write-Output "skipped (bad name): $($bad -join ', ')" }
     }
     'list' {
         Get-ChildItem -Path $Dir -Filter '*.dpapi' -ErrorAction SilentlyContinue |
