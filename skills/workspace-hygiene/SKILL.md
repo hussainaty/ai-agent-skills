@@ -15,6 +15,8 @@ and give everything back when the task ends. Scripts are in `scripts/` (Windows 
    the child command's environment only. Never print, log or copy a token. If the account has no
    token, ask the user to run `ai-account.ps1 set <account> <vercel|supabase|github>` (hidden input,
    encrypted with Windows DPAPI for their user) and continue with other work meanwhile.
+   Read `D:\ai-browser\accounts.md` first: it maps each account to its projects, URLs and team
+   scopes on this machine (local only, no secrets). Add to it when the user names a new project.
 2. **Browser profile** when only the web UI will do. One Chrome profile per account context
    (for example `client-a`, `client-b`, `client-b-staging`), stored in `D:\ai-browser\profiles`:
    - `ai-browser.ps1 list` shows the profiles and which are open.
