@@ -11,7 +11,7 @@
 #
 # Services and the variable each sets: vercel=VERCEL_TOKEN, supabase=SUPABASE_ACCESS_TOKEN,
 # github=GH_TOKEN; any other service name sets <SERVICE>_TOKEN.
-# Data: $env:AI_BROWSER_HOME\tokens (default D:\ai-browser\tokens).
+# Data: $env:AI_BROWSER_HOME\tokens (default D:\job\ai-browser\tokens).
 
 param(
     [Parameter(Position = 0, Mandatory = $true)] [ValidateSet('set', 'exec', 'list', 'import')] [string]$Action,
@@ -21,7 +21,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $Vars = @{ vercel = 'VERCEL_TOKEN'; supabase = 'SUPABASE_ACCESS_TOKEN'; github = 'GH_TOKEN' }
-$Home_ = if ($env:AI_BROWSER_HOME) { $env:AI_BROWSER_HOME } else { 'D:\ai-browser' }
+$Home_ = if ($env:AI_BROWSER_HOME) { $env:AI_BROWSER_HOME } else { 'D:\job\ai-browser' }
 $Dir = Join-Path $Home_ 'tokens'
 
 function Assert-Name([string]$n, [string]$what) {

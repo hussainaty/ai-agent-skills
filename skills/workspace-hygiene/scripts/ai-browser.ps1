@@ -8,7 +8,7 @@
 #                                  (the -- keeps flags such as -i away from this script)
 #   close <name> | close-all | sweep [-IdleMinutes 20] | list
 #
-# Data lives under $env:AI_BROWSER_HOME (default D:\ai-browser): profiles\<name>, open.json, logs.
+# Data lives under $env:AI_BROWSER_HOME (default D:\job\ai-browser): profiles\<name>, open.json, logs.
 # Only sessions recorded in open.json (all named "ab-<name>") are ever closed.
 
 param(
@@ -25,7 +25,7 @@ param(
 $ErrorActionPreference = 'Stop'
 # From another shell (powershell -File ... -Url a,b) the list arrives as one string.
 $Url = @($Url | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
-$Home_ = if ($env:AI_BROWSER_HOME) { $env:AI_BROWSER_HOME } else { 'D:\ai-browser' }
+$Home_ = if ($env:AI_BROWSER_HOME) { $env:AI_BROWSER_HOME } else { 'D:\job\ai-browser' }
 $Profiles = Join-Path $Home_ 'profiles'
 $Registry = Join-Path $Home_ 'open.json'
 $Logs = Join-Path $Home_ 'logs'

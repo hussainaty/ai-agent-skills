@@ -1,0 +1,10 @@
+{
+  "client-a": {
+    "dir": "D:\\work\\client-a",
+    "claudeConfigDir": "",
+    "chromeProfile": "Profile 1",
+    "chromeLabel": "client-a accounts",
+    "accountsMap": "D:\\work\\ai-browser\\accounts.md",
+    "rules": "Production is read-only."
+  }
+}

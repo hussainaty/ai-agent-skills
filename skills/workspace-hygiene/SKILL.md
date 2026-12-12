@@ -18,7 +18,7 @@ and give everything back when the task ends. Scripts are in `scripts/` (Windows 
    tokens at once: the user fills a file of `account.service=token` lines and runs
    `ai-account.ps1 import <file>`. That encrypts each line, then wipes and deletes the file. Services
    other than vercel, supabase and github set `<SERVICE>_TOKEN`.
-   Read `D:\ai-browser\accounts.md` first: it maps each account to its projects, URLs and team
+   Read `D:\job\ai-browser\accounts.md` first: it maps each account to its projects, URLs and team
    scopes on this machine (local only, no secrets), and lists projects that are forbidden. Add to
    it when the user names a new project.
    A token often reaches a shared team that holds other people's projects. Address only the
@@ -34,7 +34,7 @@ and give everything back when the task ends. Scripts are in `scripts/` (Windows 
    Before a browser task, say which profile, site and steps, and wait for the user's yes.
    Close the tabs you opened when you are done.
 3. **Headless fallback**, only when the user approves running unseen. These are separate Chrome
-   profiles (for example `client-a`, `client-b`), stored in `D:\ai-browser\profiles`:
+   profiles (for example `client-a`, `client-b`), stored in `D:\job\ai-browser\profiles`:
    - `ai-browser.ps1 list` shows the profiles and which are open.
    - `ai-browser.ps1 open <name> -Url <url>` starts it headless (low RAM). Add `-Headed` only when
      the user wants to watch.
@@ -52,9 +52,27 @@ and give everything back when the task ends. Scripts are in `scripts/` (Windows 
    copy is signed out: Chrome encrypts sign-in cookies so they work only in the original profile
    folder (tested 2026-12-11 with Google, GitHub and Vercel). Use the profiles `setup` creates.
 
+## Starting a worker for a project
+
+`scripts/ai-work.ps1 <project> "<task>" [-Worker opencode|claude|codex]` opens a visible window in the
+project folder and starts an autonomous worker. It never touches running sessions. Workers follow
+the global rule: they decide and act on their own, and ask only before something irreversible or
+outward-facing.
+- Projects come from `projects.json` in `AI_BROWSER_HOME`. Each entry gives the folder, the Claude
+  config folder (the account), the Chrome profile and the project rules. See `projects.example.json`.
+- `opencode` (default) runs OpenCode with the free `opencode/deepseek-v4.1-flash-free`. It runs the
+  task with `opencode run` (streamed in the window), then reopens the same session in the TUI.
+  It uses its own data folder, because a stale key in the user's OpenCode settings blocks the free
+  models. It writes only inside the project folder.
+- `claude` opens the project's Chrome profile and starts Claude Code with `--chrome --permission-mode auto`
+  on the project's account. Use it for anything that needs the browser or a dashboard.
+- `codex` runs Codex sandboxed (`-s workspace-write -a never`).
+- `-DryRun` prints the plan without starting anything.
+Tested 2026-12-12: a Claude worker drove Chrome Profile 4 visibly; an OpenCode worker edited a file.
+
 ## Scratch space
 
-Put every scratch file, clone, download and benchmark for a task in `D:\ai-scratch\<task>`, never
+Put every scratch file, clone, download and benchmark for a task in `D:\job\ai-scratch\<task>`, never
 directly under a drive root (`D:\name`) and never on C:. A folder directly under a drive root is
 protected from deletion by Claude Code's own safety check, so only the user could remove it.
 
@@ -63,7 +81,7 @@ protected from deletion by Claude Code's own safety check, so only the user coul
 Run `scripts/task-cleanup.ps1` once the result is verified and reported:
 
 ```
-task-cleanup.ps1 -Browsers client-a -Pids 1234 -Scratch D:\ai-scratch\<task>
+task-cleanup.ps1 -Browsers client-a -Pids 1234 -Scratch D:\job\ai-scratch\<task>
 ```
 
 - It closes the named browser profiles (or `-AllBrowsers`; with neither it closes profiles idle
@@ -83,5 +101,5 @@ open by a session that ended is closed later without closing one another session
 ## Setup on a new machine
 
 Needs Chrome and `agent-browser` (`npm i -g agent-browser`). Data paths: `AI_BROWSER_HOME`
-(default `D:\ai-browser`), `AI_SCRATCH` (default `D:\ai-scratch`), `AI_CLEANUP_SCRIPT`
+(default `D:\job\ai-browser`), `AI_SCRATCH` (default `D:\job\ai-scratch`), `AI_CLEANUP_SCRIPT`
 (default `~\bin\ai-cleanup.ps1`). Account names, tokens and profiles stay on the machine, never in git.

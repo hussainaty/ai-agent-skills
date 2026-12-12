@@ -5,7 +5,7 @@
 #   -Pids 123,456   stop processes this task started (dev servers, watchers). Agent sessions,
 #                   editors and system processes are refused.
 #   -Scratch <dir>  delete this task's scratch folder; it must be inside $env:AI_SCRATCH
-#                   (default D:\ai-scratch), never the root itself
+#                   (default D:\job\ai-scratch), never the root itself
 #   -DryRun         report what would happen
 #
 # Then it reports free RAM and C:, and runs ai-cleanup.ps1 when C: is below -LowSpaceGB.
@@ -22,7 +22,7 @@ param(
 $ErrorActionPreference = 'Continue'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $browserTool = Join-Path $here 'ai-browser.ps1'
-$scratchRoot = if ($env:AI_SCRATCH) { $env:AI_SCRATCH } else { 'D:\ai-scratch' }
+$scratchRoot = if ($env:AI_SCRATCH) { $env:AI_SCRATCH } else { 'D:\job\ai-scratch' }
 $cleanupScript = if ($env:AI_CLEANUP_SCRIPT) { $env:AI_CLEANUP_SCRIPT } else { Join-Path $env:USERPROFILE 'bin\ai-cleanup.ps1' }
 # Never stopped by this script, whatever PID is passed: agent sessions and the desktop.
 $protected = 'claude', 'codex', 'explorer', 'code', 'cursor', 't3', 'powershell', 'pwsh', 'bash',
