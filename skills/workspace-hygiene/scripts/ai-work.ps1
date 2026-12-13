@@ -13,7 +13,7 @@
 param(
     [Parameter(Position = 0, Mandatory = $true)] [string]$Project,
     [Parameter(Position = 1)] [string]$Task = '',
-    [ValidateSet('opencode', 'claude', 'codex')] [string]$Worker = 'opencode',
+    [ValidateSet('', 'opencode', 'claude', 'codex')] [string]$Worker = '',
     [string]$Model = 'opencode/deepseek-v4.1-flash-free',
     [switch]$NoChrome,
     [switch]$DryRun
@@ -27,6 +27,7 @@ $map = Get-Content $mapFile -Raw | ConvertFrom-Json
 $p = $map.$Project
 if (-not $p) { throw "unknown project '$Project'; known: $(($map.PSObject.Properties.Name) -join ', ')" }
 if (-not (Test-Path -LiteralPath $p.dir)) { throw "project folder missing: $($p.dir)" }
+if (-not $Worker) { $Worker = if ($p.defaultWorker) { $p.defaultWorker } else { 'opencode' } }
 
 $chrome = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe' -ErrorAction SilentlyContinue).'(default)'
 $useChrome = ($Worker -eq 'claude') -and -not $NoChrome -and $p.chromeProfile -and $chrome
