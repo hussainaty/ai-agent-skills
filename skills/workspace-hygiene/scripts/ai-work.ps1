@@ -42,6 +42,7 @@ production deploys or writes, deleting data, sending messages, payments, sharing
 if ($useChrome) {
     $hint += "`nFor browser work use Claude in Chrome in the Chrome profile '$($p.chromeProfile)' ($($p.chromeLabel)). Sign-in pages: stop and tell the user. Close the tabs you opened when done."
 }
+if ($p.docker) { $hint += "`nThis project runs in Docker (the engine is running). Build, run and test it with docker compose in the project folder." }
 if ($p.rules) { $hint += "`nProject rules: $($p.rules)" }
 
 $runner = @()
@@ -69,6 +70,7 @@ if ($DryRun) {
     "project : $Project -> $($p.dir)"
     "worker  : $Worker$(if ($p.claudeConfigDir) { " (config $($p.claudeConfigDir))" })"
     "chrome  : $(if ($useChrome) { "$($p.chromeProfile) ($($p.chromeLabel))" } else { 'none' })"
+    "docker  : $(if ($p.docker) { 'needed; started if not running' } else { 'no' })"
     "runner  :"; $runner | ForEach-Object { "  $_" }
     return
 }
@@ -78,6 +80,21 @@ Set-Content -LiteralPath "$runDir\task.txt" -Value $Task -Encoding UTF8
 Set-Content -LiteralPath "$runDir\hint.txt" -Value $hint -Encoding UTF8
 Set-Content -LiteralPath "$runDir\run.ps1" -Value ($runner -join "`r`n") -Encoding UTF8
 
+if ($p.docker) {
+    # The project runs in Docker: make sure the engine is up before the worker starts.
+    $ErrorActionPreference = 'Continue'   # PowerShell 5.1 turns docker's stderr into errors under Stop
+    & docker info --format '{{.ServerVersion}}' 2>$null | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        $dd = Join-Path $env:ProgramFiles 'Docker\Docker\Docker Desktop.exe'
+        if (-not (Test-Path $dd)) { throw 'this project needs Docker, and Docker Desktop is not installed' }
+        Start-Process -FilePath $dd
+        $until = (Get-Date).AddMinutes(3)
+        do { Start-Sleep -Seconds 5; & docker info --format '{{.ServerVersion}}' 2>$null | Out-Null } while ($LASTEXITCODE -ne 0 -and (Get-Date) -lt $until)
+        if ($LASTEXITCODE -ne 0) { throw 'Docker did not start within 3 minutes' }
+        'started Docker Desktop'
+    }
+    $ErrorActionPreference = 'Stop'
+}
 if ($useChrome) {
     Start-Process -FilePath $chrome -ArgumentList "--profile-directory=`"$($p.chromeProfile)`""
     Start-Sleep -Seconds 3   # let the profile's extension load before the session connects

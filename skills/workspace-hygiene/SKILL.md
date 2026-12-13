@@ -68,6 +68,8 @@ outward-facing.
   on the project's account. Use it for anything that needs the browser or a dashboard.
 - `codex` runs Codex sandboxed (`-s workspace-write -a never`).
 - `-DryRun` prints the plan without starting anything.
+- `"docker": true` in a project's entry: the launcher starts Docker Desktop when the engine is not
+  running, and tells the worker to use `docker compose` in the project folder.
 Tested 2026-12-12: a Claude worker drove Chrome Profile 4 visibly; an OpenCode worker edited a file.
 
 ## Scratch space
