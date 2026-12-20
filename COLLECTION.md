@@ -56,6 +56,25 @@ npx skills add ast-grep/agent-skill --agent claude-code
 npx skills add vercel-labs/skills --skill find-skills --agent claude-code
 ```
 
+### Memory and session tools (reviewed 2026-12-20)
+
+This pack already covers working memory (`working-context-notebook`), one file
+per session (`session-wrap-up`) and the device map (`global-memory-recovery`).
+Run at most one automatic memory tool beside them: each one adds hooks and
+context to every prompt.
+
+| Tool | What it is | Fit here |
+|---|---|---|
+| [ribbon](https://github.com/robonuggets/ribbon) | Band showing usage left, reset times and prompt-cache state. Not memory. Local only | Good: helps with rate-limit handoffs. `vendor/ribbon` |
+| [gstack](https://github.com/garrytan/gstack) | Review, QA, planning and shipping skills plus a destructive-command guard. Not memory, though it can feed gbrain | Partial: overlaps `engineering-workflow`; the guard and `/review` add most. Adds two hooks; Windows gets minimal support |
+| [gbrain](https://github.com/garrytan/gbrain) | Searchable memory over Markdown, shared by agents through MCP | Overlaps claude-mem. Documented for macOS and Linux. The default local database serves one session at a time, so parallel sessions need one shared `gbrain serve --http`. Archives conversations locally by default (`gbrain transcripts archive off`) |
+| [mem0 CLI](https://github.com/mem0ai/mem0/tree/main/cli) | Hosted memory API | Every note goes to mem0's servers: never client data, secrets or private project facts. `init --agent` creates an account key |
+| [minimal](https://github.com/gominimal/minimal-skills) | Sandboxed dev boxes. Not memory | Installer covers Linux and macOS only, so WSL on Windows. `vendor/minimal-skills` |
+
+```bash
+claude plugin install ribbon --marketplace robonuggets/ribbon
+```
+
 Also used: [mattpocock/skills](https://github.com/mattpocock/skills) (`tdd`,
 `grilling`, `code-review`),
 [rebelytics/one-skill-to-rule-them-all](https://github.com/rebelytics/one-skill-to-rule-them-all)

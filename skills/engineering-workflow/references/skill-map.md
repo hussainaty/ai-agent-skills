@@ -114,6 +114,7 @@ A missing skill is skipped and noted in `STATE.md`.
 | Skill | Use | Source |
 |---|---|---|
 | `blender-stylized-2d-animation` | Blender 2D animation | bundled |
+| `blender-skills` pack (95: `character-artist`, `cartoon-style`, `rigging`, `lighting`, `lookdev`, ...) | Blender 3D modelling, styles, rigging, rendering and export. Install per project, not globally: 95 descriptions would load in every session | vendor/blender-skills |
 | `remotion-*` | Video with Remotion | remotion-dev/skills |
 | `rigc`, `rigc-motion` | Spine rigs and motion from key poses, validated before writing, with variants to vote on | rig-c/core |
 | `spine-animation` | Spine export pipeline and web preview. Its splitter regenerates body parts with an image model, so do not use it where the artist's pixels must be kept | GenielabsOpenSource/spine-animation-ai |

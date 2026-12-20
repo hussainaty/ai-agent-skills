@@ -19,8 +19,11 @@ upstream.
 | `vendor/error-analysis` | [hamelsmu/evals-skills](https://github.com/hamelsmu/evals-skills) | MIT | skill folder only; LICENSE fetched from upstream |
 | `vendor/refactor-safely` | [tirth8205/code-review-graph](https://github.com/tirth8205/code-review-graph) | MIT | skill folder only; LICENSE fetched from upstream |
 | `vendor/repo-story-time` | [github/awesome-copilot](https://github.com/github/awesome-copilot) | MIT | skill folder only; LICENSE fetched from upstream |
+| `vendor/blender-skills` | [arjun988/blender-skills](https://github.com/arjun988/blender-skills) | MIT | 95 skills moved from `.claude/skills` to `skills`; the site, assets and `.mcp.json` (starts a Blender MCP server) are left out |
+| `vendor/ribbon` | [robonuggets/ribbon](https://github.com/robonuggets/ribbon) | MIT | banner and screenshots left out |
+| `vendor/minimal-skills` | [gominimal/minimal-skills](https://github.com/gominimal/minimal-skills) | MIT | plugin manifest and skills only; evals and sandbox hooks left out |
 
-Nothing was removed from these copies. Version-control metadata and
+Nothing was removed from these copies except where the table says so. Version-control metadata and
 dependency folders (`node_modules`) are not included.
 
 Some skills are not bundled, because their license does not allow

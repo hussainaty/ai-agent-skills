@@ -1,0 +1,13 @@
+{
+  "name": "gominimal",
+  "owner": {
+    "name": "gominimal"
+  },
+  "plugins": [
+    {
+      "name": "minimal",
+      "source": "./",
+      "description": "Skills for the Minimal developer system: project setup, boxes and sessions, working inside a sandbox, minimal.toml authoring, per-developer loadouts, diagnostics, and box networking (modes, egress rules, published ports, box names)."
+    }
+  ]
+}
