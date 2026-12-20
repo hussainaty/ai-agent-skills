@@ -78,6 +78,7 @@ A missing skill is skipped and noted in `STATE.md`.
 | `the-jury` | Blind panel, anonymous deliberation, committed verdict | tech-leads-club/agent-skills |
 | `piv-review-changes`, `piv-review-pr`, `piv-fix-review-findings` | Code review and fix loop | vendor/coleam00-skills |
 | `caveman-review` | Compressed review comments | vendor/caveman |
+| `gstack-review`, `gstack-careful` | Second review of a diff before it lands; asks before destructive commands (in headless workers it only warns) | garrytan/gstack (light install in COLLECTION.md) |
 | `code-review-excellence` | Review checklist | wshobson/agents |
 | `skill-judge` | Judge skills themselves | softaworks/agent-toolkit |
 
