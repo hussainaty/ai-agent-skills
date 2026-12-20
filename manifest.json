@@ -55,7 +55,7 @@
     {
       "name": "session-supervisor",
       "description": "Manage related coding-agent sessions from one supervisor, delegate implementation and testing to suitable workers, and review their results.",
-      "tree_sha256": "78d772a907a03d64d0d909848dc9f0fe17e5ed1ed5a5c27f2945cadaea09b297"
+      "tree_sha256": "1c402ca3a307d752aa796ccaef58779b631b5f3ca02b7299d17d209013c358e9"
     },
     {
       "name": "session-wrap-up",

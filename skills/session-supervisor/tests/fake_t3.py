@@ -10,13 +10,14 @@ import re
 import subprocess
 import sys
 import time
+import uuid
 
 args = sys.argv[1:]
 log = os.environ.get("FAKE_T3_LOG")
 stdin = sys.stdin.read() if "-" in args else ""
-if log:
-    with open(log, "a", encoding="utf-8") as fh:
-        fh.write(json.dumps({"args": args, "stdin": stdin}) + "\n")
+if log:  # one file per call: parallel appends to a shared file lose lines on Windows
+    with open(os.path.join(log, f"{uuid.uuid4().hex}.json"), "w", encoding="utf-8") as fh:
+        fh.write(json.dumps({"args": args, "stdin": stdin}))
 if os.environ.get("FAKE_T3_DOWN"):
     print("No running T3 Code server uses ~/.t3. Start T3 Code, then retry.", file=sys.stderr)
     sys.exit(1)

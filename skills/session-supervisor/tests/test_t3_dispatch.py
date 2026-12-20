@@ -83,7 +83,8 @@ class Dispatch(unittest.TestCase):
                 fh.write(body)
         git(self.proj, "add", ".")
         git(self.proj, "commit", "-qm", "init")
-        self.log = os.path.join(self.tmp, "calls.jsonl")
+        self.log = os.path.join(self.tmp, "calls")
+        os.makedirs(self.log)
         self.cache = os.path.join(self.tmp, "cache")
         os.makedirs(self.cache)
         cache(self.cache, "codex", used=(100,), models=["gpt-6-luna"])
@@ -131,8 +132,8 @@ class Dispatch(unittest.TestCase):
             self.assertEqual(r["output"]["verdict"], "done")
             self.assertIn("1 file changed", r["diffstat"])  # __pycache__ junk excluded
             self.assertTrue(os.path.isdir(r["worktree"]))
-        with open(self.log) as fh:
-            calls = [json.loads(l) for l in fh if '"start"' in l]
+        calls = [td.read_json(os.path.join(self.log, name)) for name in os.listdir(self.log)]
+        calls = [c for c in calls if c["args"][:2] == ["thread", "start"]]
         self.assertEqual(len(calls), 2)
         for c in calls:
             a = c["args"]
