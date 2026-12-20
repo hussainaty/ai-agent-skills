@@ -4,6 +4,7 @@ import pathlib
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
@@ -274,7 +275,8 @@ class CodexThreadTest(RelayBase):
         self.limits = (True, 5000.0)
         self.assertEqual(self.tick(), 'ran claude: pending')
 
-    def test_lean_option_adds_worker_flags(self):
+    @mock.patch('claude_adapter._resolve_cli', return_value='fake-claude')  # CI has no Claude Code
+    def test_lean_option_adds_worker_flags(self, _cli):
         from claude_adapter import LEAN_ARGS
         base = {**self.state(), 'project': self.tmp.name, 'codex_thread': None}
         self.assertFalse(set(LEAN_ARGS) & set(relay.command('claude', base, self.task)[1:]))
