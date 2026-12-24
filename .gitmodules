@@ -1,0 +1,27 @@
+[submodule "areas/skills-software-engineering"]
+	path = areas/skills-software-engineering
+	url = ../skills-software-engineering
+[submodule "areas/skills-blender-animation"]
+	path = areas/skills-blender-animation
+	url = ../skills-blender-animation
+[submodule "areas/skills-finance-markets"]
+	path = areas/skills-finance-markets
+	url = ../skills-finance-markets
+[submodule "areas/skills-cad-electronics"]
+	path = areas/skills-cad-electronics
+	url = ../skills-cad-electronics
+[submodule "areas/skills-cad-mechanical-3dprint"]
+	path = areas/skills-cad-mechanical-3dprint
+	url = ../skills-cad-mechanical-3dprint
+[submodule "areas/skills-cad-civil-architecture"]
+	path = areas/skills-cad-civil-architecture
+	url = ../skills-cad-civil-architecture
+[submodule "areas/skills-ai-agents"]
+	path = areas/skills-ai-agents
+	url = ../skills-ai-agents
+[submodule "areas/skills-math-proofs"]
+	path = areas/skills-math-proofs
+	url = ../skills-math-proofs
+[submodule "areas/skills-quantum-math"]
+	path = areas/skills-quantum-math
+	url = ../skills-quantum-math

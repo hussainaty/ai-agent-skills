@@ -1,3 +1,26 @@
+## Areas
+
+This repo is the umbrella: it keeps the skills every area uses (core) and pulls the 9 area repos in as submodules.
+
+```bash
+git clone --recurse-submodules https://github.com/hussainaty/ai-agent-skills.git
+```
+
+| # | Area | Contents |
+|---|---|---|
+| 1 | [Software engineering, testing and the build cycle](areas/skills-software-engineering) | 4 own, 9 vendored packs |
+| 2 | [Blender and animation](areas/skills-blender-animation) | 1 own, 1 vendored packs |
+| 3 | [Finance and stock markets](areas/skills-finance-markets) | 0 own (scope note) |
+| 4 | [CAD and Inventor for circuits and electronics](areas/skills-cad-electronics) | 0 own (scope note) |
+| 5 | [CAD and Inventor for mechanical parts and 3D printing](areas/skills-cad-mechanical-3dprint) | 1 own |
+| 6 | [CAD and Inventor for civil and architecture](areas/skills-cad-civil-architecture) | 0 own (scope note) |
+| 7 | [AI, machine learning and agentic work](areas/skills-ai-agents) | 5 own, 4 vendored packs |
+| 8 | [Mathematical functions and proofs](areas/skills-math-proofs) | 0 own (scope note) |
+| 9 | [Quantum theory mathematics](areas/skills-quantum-math) | 0 own (scope note) |
+
+Core skills kept here: `working-context-notebook`, `workflow-preflight`, `session-wrap-up`, `global-memory-recovery`, `workspace-hygiene`, `client-profiling`, `scrapegraphai-research`.
+Each area repo has its own `tools/` (validator and installer) and can be cloned on its own.
+
 # AI agent skills
 
 A full software-engineering workflow for coding agents (Claude Code, Codex,
