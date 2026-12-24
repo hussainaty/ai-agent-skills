@@ -15,7 +15,7 @@
     {
       "name": "cad-agent",
       "description": "Lets any coding agent design parts for AutoCAD, Autodesk Inventor, Blender and 3D printing from one checked design spec - real dimensions, volume, mass, wall thickness and printer fit computed first, then a DXF drawing and AutoLISP solid for AutoCAD, a self-verifying Inventor COM script, a Blender preview and an STL whose mesh is checked against the math. Also routes to vetted live MCP connectors when AutoCAD or Inventor is installed. Use for mechanical parts, brackets, plates, flanges, enclosures, fixtures and 3D-print jobs, or when the user wants an agent to work inside AutoCAD or Inventor.",
-      "tree_sha256": "52d3e99d394dbb8485229a23409f6b058d0e48f40ebb74843a2912f50fbb75e5"
+      "tree_sha256": "ca7102c34f21d5e6b23f25d0bbd85c2b5e5a16da689275106120646fa4d279aa"
     },
     {
       "name": "client-profiling",

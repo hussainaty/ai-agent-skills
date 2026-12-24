@@ -9,7 +9,7 @@ copied into this repository.
 ```bash
 npm install -g --ignore-scripts sculta-3d@0.5.0   # pin the exact version, never @latest
 npm audit signatures                              # in a project that depends on it: registry signature + build provenance
-claude mcp add -s user sculta -- node <npm root -g>/sculta-3d/bin/sculta-mcp.mjs --root <project dir>
+claude mcp add -s user sculta -- node <npm root -g>/sculta-3d/bin/sculta-mcp.mjs --root D:/fuck_ai/cad   # one CAD work folder, never a folder holding client repos or account notes
 ```
 
 The npm package carries SLSA provenance: it was built by the repository's own
