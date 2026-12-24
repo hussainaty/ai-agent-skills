@@ -144,8 +144,8 @@ def check_skill(path, strict_name=False):
             root = os.path.join(os.path.dirname(base), owner.group(1)) if owner else base
             target = os.path.normpath(os.path.join(root, t.rstrip("/")))
             other = owner.group(1) if owner else _sibling_skill(base, target)
-            if (not os.path.exists(target) and other in _OTHER_AREA_SKILLS
-                    and not os.path.isdir(os.path.join(os.path.dirname(base), other))):
+            if (not os.path.exists(target) and _in_other_area(base, other)
+                    and not os.path.isfile(os.path.join(os.path.dirname(base), other, "SKILL.md"))):
                 found = _skill_in_areas(base, other)
                 if found:
                     target = os.path.normpath(os.path.join(found, os.path.relpath(target, os.path.join(os.path.dirname(base), other))))
@@ -194,15 +194,22 @@ def find_skills(roots):
 
 # Skills that live in another repo of the split (tools/areas.json). Only links into one of these may be
 # downgraded to a warning when that repo is not checked out; any other missing target stays an error.
-def _load_other_area_skills():
+def _load_skill_repos():
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "areas.json")
     if not os.path.exists(p):
-        return set()
+        return {}
     with open(p, encoding="utf-8") as f:
-        return {s for skills in json.load(f).values() for s in skills}
+        return {s: repo for repo, skills in json.load(f).items() for s in skills}
 
 
-_OTHER_AREA_SKILLS = _load_other_area_skills()
+_SKILL_REPO = _load_skill_repos()
+
+
+def _in_other_area(base, other):
+    """True only if `other` is a skill that lives in a different repo of the split than `base`.
+    A link to a missing skill of the same repo (renamed, deleted, typo) stays an error."""
+    there = _SKILL_REPO.get(other)
+    return there is not None and there != _SKILL_REPO.get(os.path.basename(os.path.normpath(base)))
 
 
 def _sibling_skill(base, target):
