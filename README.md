@@ -32,7 +32,7 @@ third-party skills keep their own licenses ([VENDOR.md](VENDOR.md)).
 
 ## The workflow
 
-[`engineering-workflow`](skills/engineering-workflow) takes a request from
+[`engineering-workflow`](areas/skills-software-engineering/skills/engineering-workflow) takes a request from
 idea to a tested, documented, remembered result:
 
 ```
@@ -79,28 +79,28 @@ lists what was taken from five open implementations and what was left out.
 
 ## Session supervisor
 
-[`session-supervisor`](skills/session-supervisor) coordinates related worker sessions, delegates implementation and tests, and supports project-scoped Codex and Claude Code session controls. OpenCode and Hermes require their own separately configured bridges. Automatic Codex wakeup after a rate limit is not yet connected to a verified host dispatcher. See the skill README for setup and limitations.
+[`session-supervisor`](areas/skills-ai-agents/skills/session-supervisor) coordinates related worker sessions, delegates implementation and tests, and supports project-scoped Codex and Claude Code session controls. OpenCode and Hermes require their own separately configured bridges. Automatic Codex wakeup after a rate limit is not yet connected to a verified host dispatcher. See the skill README for setup and limitations.
 
 ## Original skills
 
 | Skill | What it does |
 |---|---|
-| [`engineering-workflow`](skills/engineering-workflow) | The full workflow above: research, question gate, jury-reviewed tasks, testing team, integration, whole-project tests, project graph, memory. |
+| [`engineering-workflow`](areas/skills-software-engineering/skills/engineering-workflow) | The full workflow above: research, question gate, jury-reviewed tasks, testing team, integration, whole-project tests, project graph, memory. |
 | [`working-context-notebook`](skills/working-context-notebook) | The main working flow: goal, facts with sources, tracker, ruled-out attempts, and next step in one notebook; `check`/`accept` validate each edit, `recall` re-reads a bounded part of a logged event, `diff` and `history` show what changed, and budget reminders fire at 50, 75, and 90%. |
 | [`session-wrap-up`](skills/session-wrap-up) | One dated file of decisions (not dialogue) per session plus one index; reads back only the relevant entries next time. |
-| [`chatbot-to-agent`](skills/chatbot-to-agent) | Turns a company chatbot into a safe agent in nine tested layers: system prompt, RAG with citations, MCP tools, role-based access with the user's identity on each tool call, injection guardrails and PII masking, caching and a small/large model router, tracing, evals that gate every change, versioned prompts. |
+| [`chatbot-to-agent`](areas/skills-ai-agents/skills/chatbot-to-agent) | Turns a company chatbot into a safe agent in nine tested layers: system prompt, RAG with citations, MCP tools, role-based access with the user's identity on each tool call, injection guardrails and PII masking, caching and a small/large model router, tracing, evals that gate every change, versioned prompts. |
 | [`client-profiling`](skills/client-profiling) | Private per-client profiles from a CRM export, mapped to product capabilities. Refuses to write inside a git repo and skips phone/email columns. |
 | [`workflow-preflight`](skills/workflow-preflight) | Before substantive work, picks the smallest set of installed skills that covers the task, or decides none is needed. Includes routing evals. |
-| [`agent-workflow-pipeline`](skills/agent-workflow-pipeline) | Coordinates repository context (Graphify), public research, implementation, verification, and optional local model routing across Claude Code, Codex, OpenCode, Hermes, Coder, and TrueForge. |
-| [`product-quality-loop`](skills/product-quality-loop) | Plans, implements, and verifies scoped software changes through real user journeys, proportionate tests, visual checks, and authorized release steps. |
-| [`remote-agent-graphify`](skills/remote-agent-graphify) | Prepares and refreshes Graphify repository context for agents running in Coder workspaces or the TrueForge harness, with explicit token budgets. |
+| [`agent-workflow-pipeline`](areas/skills-ai-agents/skills/agent-workflow-pipeline) | Coordinates repository context (Graphify), public research, implementation, verification, and optional local model routing across Claude Code, Codex, OpenCode, Hermes, Coder, and TrueForge. |
+| [`product-quality-loop`](areas/skills-software-engineering/skills/product-quality-loop) | Plans, implements, and verifies scoped software changes through real user journeys, proportionate tests, visual checks, and authorized release steps. |
+| [`remote-agent-graphify`](areas/skills-ai-agents/skills/remote-agent-graphify) | Prepares and refreshes Graphify repository context for agents running in Coder workspaces or the TrueForge harness, with explicit token budgets. |
 | [`global-memory-recovery`](skills/global-memory-recovery) | Keeps a device-local, account-independent map of projects and task IDs, so work can continue after an account switch or lost chat. Never stores transcripts or secrets. |
-| [`verified-code-translation`](skills/verified-code-translation) | Ports code between languages, especially high-level to C, Rust, or assembly. It orders the work by the dependency graph, untangles cycles, flags lock-order deadlock risks, and runs isolated implementer/adversarial-reviewer pairs in Docker containers that scale up and down. It proves the new "engine" behaves like the old one with black-box differential fuzzing and produces an evidence package for safety-critical review (DO-178C, IEC 61508, IEC 60880, NASA). |
+| [`verified-code-translation`](areas/skills-software-engineering/skills/verified-code-translation) | Ports code between languages, especially high-level to C, Rust, or assembly. It orders the work by the dependency graph, untangles cycles, flags lock-order deadlock risks, and runs isolated implementer/adversarial-reviewer pairs in Docker containers that scale up and down. It proves the new "engine" behaves like the old one with black-box differential fuzzing and produces an evidence package for safety-critical review (DO-178C, IEC 61508, IEC 60880, NASA). |
 | [`scrapegraphai-research`](skills/scrapegraphai-research) | Web research with ScrapeGraphAI and Exa, Agent Reach install/update for platform content (YouTube, GitHub, Reddit, X, RSS), a key-free route through the local open-source ScrapeGraphAI library (`scripts/sgai_local.py`), plus a scientific mode that scales effort to the question, vets papers (venue, artifacts, scale), and verifies every citation. |
-| [`blender-stylized-2d-animation`](skills/blender-stylized-2d-animation) | Builds stylized 2D-look (cel/toon) Blender scenes through the Blender Lab MCP: flat colour bands, inverted-hull outlines, boil animation on twos, procedural fire, Geometry Nodes bubbles. **Animates existing character art without losing detail:** cuts the original drawing into jointed parts (never redraws it), rebuilds hidden joint ends, enforces joint limits, and walks with foot lock, generates jointed motion (each joint follows its parent a few frames late, planted feet locked), blinks and lip-sync from mouth shapes, and gates every step (0 unassigned pixels, rest pose ≥ 35 dB versus the original, edge check on posed frames). |
-| [`cad-agent`](skills/cad-agent) | Designs parts for AutoCAD, Inventor, Blender and 3D printing from one checked spec: dimensions, volume, mass, wall thickness and printer fit are computed first, then a DXF and AutoLISP solid, a self-verifying Inventor COM script, a Blender preview and an STL checked against the math. Fast path through the Sculta MCP (`sculta-3d` 0.5.0, signature-checked) for fillets, gears and STEP export. |
-| [`config-root-cause`](skills/config-root-cause) | Finds the cause of a failure that may not be in the code (lock file, environment variable, config, runtime or CI setting, permissions, data): free-model workers survey each area read-only, the supervisor checks their claims, isolates the cause with delta debugging, and fixes only the smallest set of changes. |
-| [`workflow-all`](skills/workflow-all) | `/workflow-all` sends one standing instruction to every running Claude Code session to carry on its own task under the engineering workflow, without restarting or dropping work, and reports which sessions received, held or refused it. |
+| [`blender-stylized-2d-animation`](areas/skills-blender-animation/skills/blender-stylized-2d-animation) | Builds stylized 2D-look (cel/toon) Blender scenes through the Blender Lab MCP: flat colour bands, inverted-hull outlines, boil animation on twos, procedural fire, Geometry Nodes bubbles. **Animates existing character art without losing detail:** cuts the original drawing into jointed parts (never redraws it), rebuilds hidden joint ends, enforces joint limits, and walks with foot lock, generates jointed motion (each joint follows its parent a few frames late, planted feet locked), blinks and lip-sync from mouth shapes, and gates every step (0 unassigned pixels, rest pose ≥ 35 dB versus the original, edge check on posed frames). |
+| [`cad-agent`](areas/skills-cad-mechanical-3dprint/skills/cad-agent) | Designs parts for AutoCAD, Inventor, Blender and 3D printing from one checked spec: dimensions, volume, mass, wall thickness and printer fit are computed first, then a DXF and AutoLISP solid, a self-verifying Inventor COM script, a Blender preview and an STL checked against the math. Fast path through the Sculta MCP (`sculta-3d` 0.5.0, signature-checked) for fillets, gears and STEP export. |
+| [`config-root-cause`](areas/skills-software-engineering/skills/config-root-cause) | Finds the cause of a failure that may not be in the code (lock file, environment variable, config, runtime or CI setting, permissions, data): free-model workers survey each area read-only, the supervisor checks their claims, isolates the cause with delta debugging, and fixes only the smallest set of changes. |
+| [`workflow-all`](areas/skills-ai-agents/skills/workflow-all) | `/workflow-all` sends one standing instruction to every running Claude Code session to carry on its own task under the engineering workflow, without restarting or dropping work, and reports which sessions received, held or refused it. |
 | [`workspace-hygiene`](skills/workspace-hygiene) | Opens an account's browser profile or CLI token only when a task needs it, keeps scratch work off C:, starts project workers in their own window (OpenCode, Claude, Codex or the Antigravity CLI), and at the end of a task closes what it opened and frees RAM and disk. |
 
 ## Install
@@ -112,7 +112,7 @@ Copy a skill folder into your agent's skills directory:
 
 ```bash
 git clone https://github.com/hussainaty/ai-agent-skills
-cp -r ai-agent-skills/skills/verified-code-translation ~/.claude/skills/
+cp -r ai-agent-skills/areas/skills-software-engineering/skills/verified-code-translation ~/.claude/skills/
 ```
 
 Or use the pack tool (standard library only), which verifies hashes and
@@ -132,7 +132,7 @@ references to bundled files. It warns about bodies over 500 lines, long
 references without a table of contents, and unlinked references. Run it on
 your own skills too.
 
-`adapters/hermes-config.example.yaml` shows a Hermes agent configuration.
+`areas/skills-ai-agents/adapters/hermes-config.example.yaml` shows a Hermes agent configuration.
 The skills reference optional tools (Graphify, ScrapeGraphAI, Coder,
 TrueForge, Blender MCP) by name only. No keys or machine-specific
 configuration are included.
@@ -145,7 +145,7 @@ configuration are included.
   Python program with an import cycle to C11 under the strict profile.
   All 6 units were accepted, and the differential test showed 443 cases
   with 0 divergences. See
-  [`references/worked-example.md`](skills/verified-code-translation/references/worked-example.md),
+  [`references/worked-example.md`](areas/skills-software-engineering/skills/verified-code-translation/references/worked-example.md),
   including the bugs that run found in the skill itself.
 - **blender-stylized-2d-animation:** built and rendered headless on Blender 5.2.1 LTS (EEVEE). The cut-out workflow was proven on a real
   character that an earlier AI attempt had redrawn and lost detail on. The rest pose matches the original at 35.6 dB with every freckle
@@ -157,7 +157,7 @@ configuration are included.
 - **working-context-notebook:** 23 tests (`python tests/test_notebook.py`) cover the validator, recall, reminders, and the benchmark's answer key.
   The recall benchmark (`scripts/bench.py`) has not been run against a model yet, so no measured gain is claimed.
 - **scrapegraphai-research:** used for the research behind `verified-code-translation`.
-  Sources are in [`references/research.md`](skills/verified-code-translation/references/research.md).
+  Sources are in [`references/research.md`](areas/skills-software-engineering/skills/verified-code-translation/references/research.md).
 
 ## Important limits
 
@@ -165,7 +165,7 @@ AI-translated code is unverified tool output. `verified-code-translation`
 makes verification systematic and produces evidence for qualified reviewers.
 It does not certify software, and measured timing is not a worst-case
 execution-time (WCET) bound. Read
-[`references/safety-critical.md`](skills/verified-code-translation/references/safety-critical.md)
+[`references/safety-critical.md`](areas/skills-software-engineering/skills/verified-code-translation/references/safety-critical.md)
 before using it on anything safety-related.
 
 ## Third-party skills

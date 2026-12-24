@@ -144,7 +144,8 @@ def check_skill(path, strict_name=False):
             root = os.path.join(os.path.dirname(base), owner.group(1)) if owner else base
             target = os.path.normpath(os.path.join(root, t.rstrip("/")))
             other = owner.group(1) if owner else _sibling_skill(base, target)
-            if not os.path.exists(target) and other and not os.path.isdir(os.path.join(os.path.dirname(base), other)):
+            if (not os.path.exists(target) and other in _OTHER_AREA_SKILLS
+                    and not os.path.isdir(os.path.join(os.path.dirname(base), other))):
                 found = _skill_in_areas(base, other)
                 if found:
                     target = os.path.normpath(os.path.join(found, os.path.relpath(target, os.path.join(os.path.dirname(base), other))))
@@ -191,6 +192,19 @@ def find_skills(roots):
 
 
 
+# Skills that live in another repo of the split (tools/areas.json). Only links into one of these may be
+# downgraded to a warning when that repo is not checked out; any other missing target stays an error.
+def _load_other_area_skills():
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "areas.json")
+    if not os.path.exists(p):
+        return set()
+    with open(p, encoding="utf-8") as f:
+        return {s for skills in json.load(f).values() for s in skills}
+
+
+_OTHER_AREA_SKILLS = _load_other_area_skills()
+
+
 def _sibling_skill(base, target):
     """Name of the sibling skill a ../other-skill/... link points into, if any."""
     rel = os.path.relpath(target, os.path.dirname(base)).replace("\\", "/")
@@ -208,6 +222,9 @@ def _skill_in_areas(base, name):
         d = parent
         areas = os.path.join(d, "areas")
         if os.path.isdir(areas):
+            core = os.path.join(d, "skills", name)          # the umbrella's own core skills
+            if os.path.isdir(core):
+                return core
             for a in sorted(os.listdir(areas)):
                 cand = os.path.join(areas, a, "skills", name)
                 if os.path.isdir(cand):

@@ -17,20 +17,29 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Install test dependencies
-        run: python -m pip install -r skills/session-supervisor/requirements.txt pillow ezdxf
-      - name: Validate skill metadata (agentskills.io format)
+        shell: bash
+        run: |
+          python -m pip install pillow ezdxf
+          for f in skills/*/requirements.txt areas/*/skills/*/requirements.txt; do [ -f "$f" ] && python -m pip install -r "$f"; done
+      - name: Validate skill metadata, core and every area (agentskills.io format)
         run: python tools/validate_skills.py
-      - name: Verify manifest hashes match the packaged skills
-        run: python tools/skill_pack.py verify
-      - name: Run every skill's tests
+      - name: Verify manifest hashes, core and every area
+        shell: bash
+        run: |
+          python tools/skill_pack.py verify
+          for a in areas/*/; do [ -f "$a/tools/skill_pack.py" ] && (cd "$a" && python tools/skill_pack.py verify); done
+      - name: Run every skill's tests, core and every area
         shell: bash
         run: |
           status=0
-          for tests in skills/*/tests; do
+          for tests in skills/*/tests areas/*/skills/*/tests; do
+            [ -d "$tests" ] || continue
             skill=$(dirname "$tests")
             echo "::group::$skill"
             (cd "$skill" && python -W error::ResourceWarning -m unittest discover -s tests) || status=1
