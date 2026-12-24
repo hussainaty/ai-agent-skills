@@ -223,11 +223,11 @@ def _skill_in_areas(base, name):
         areas = os.path.join(d, "areas")
         if os.path.isdir(areas):
             core = os.path.join(d, "skills", name)          # the umbrella's own core skills
-            if os.path.isdir(core):
+            if os.path.isfile(os.path.join(core, "SKILL.md")):
                 return core
             for a in sorted(os.listdir(areas)):
                 cand = os.path.join(areas, a, "skills", name)
-                if os.path.isdir(cand):
+                if os.path.isfile(os.path.join(cand, "SKILL.md")):
                     return cand
 
 
