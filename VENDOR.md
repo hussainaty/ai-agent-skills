@@ -15,7 +15,7 @@ upstream.
 | `vendor/coleam00-skills` | [coleam00/skills](https://github.com/coleam00/skills) | MIT | `build-dark-factory/scripts/_test_audit_runner.py` finds its folder from `__file__` instead of the author's hard-coded path |
 | `vendor/taste-skill` | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | MIT | none |
 | `vendor/web-scraping` | [bcharleson/webscraping-skill](https://github.com/bcharleson/webscraping-skill) | MIT | none |
-| `vendor/graphify` | [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify) | Apache-2.0 | skill folder only; LICENSE fetched from upstream |
+| `vendor/graphify` | [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify) | Apache-2.0 (NOTICE: earlier parts MIT) | skill folder only; LICENSE, NOTICE and LICENSE-MIT from tag v0.9.34 |
 | `vendor/error-analysis` | [hamelsmu/evals-skills](https://github.com/hamelsmu/evals-skills) | MIT | skill folder only; LICENSE fetched from upstream |
 | `vendor/refactor-safely` | [tirth8205/code-review-graph](https://github.com/tirth8205/code-review-graph) | MIT | skill folder only; LICENSE fetched from upstream |
 | `vendor/repo-story-time` | [github/awesome-copilot](https://github.com/github/awesome-copilot) | MIT | skill folder only; LICENSE fetched from upstream |
