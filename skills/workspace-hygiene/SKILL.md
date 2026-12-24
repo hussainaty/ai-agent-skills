@@ -54,21 +54,28 @@ and give everything back when the task ends. Scripts are in `scripts/` (Windows 
 
 ## MCP servers on demand
 
-Only `session_supervisor` loads in every session. The other servers (sculta, engineering_copilot,
-openrouter_free, opencode_guarded, opencode_supervisor, opencode_openrouter, hermes_supervisor,
-codex_project_metadata) live in `D:\job\ai-browser\mcp-library.json` (`MCP_LIBRARY` overrides it;
-same shape as `.mcp.json`, no secrets) and start only for the task that needs them:
-- **One call from any session:** `scripts/mcp-on-demand.py list | tools <server> | call <server> <tool> '<json>'`
-  with a Python that has `mcp` (`work\session-supervisor-runtime\Scripts\python.exe`). The server
-  starts, runs that tool, and stops. Use `tools` first to see the argument names.
+Of the user-scope servers, only `session_supervisor` (main account) loads in every session; plugin
+servers and claude.ai connectors are separate, and Codex keeps its own config. The other servers
+(sculta, engineering_copilot, openrouter_free, opencode_guarded, opencode_supervisor,
+opencode_openrouter, hermes_supervisor, codex_project_metadata, rea) live in
+`D:\job\ai-browser\mcp-library.json` (`MCP_LIBRARY` overrides it; same shape as `.mcp.json`, no
+secrets) and start only for the task that needs them:
+- **One call from any session:** `python <skill>/scripts/mcp-on-demand.py list | tools <server> | call <server> <tool> -`
+  (JSON arguments on stdin; or `"@args.json"`). Any Python works: without the `mcp` package the script
+  re-runs itself with `MCP_PYTHON` (default the session-supervisor runtime). The server starts, runs
+  that tool, and stops. Use `tools` first to see the argument names.
+- **Servers that keep state** (opencode and hermes job dispatch and polling, REA's open documents):
+  `batch <server> "@steps.json"` runs several calls in one server session; for longer work use a
+  session with `--mcp-config` (next item).
 - **A whole worker session:** `scripts/ai-work.ps1 <project> "<task>" -Worker claude -Mcp sculta,openrouter_free`
-  loads them with `--mcp-config` for that worker only.
-- **A project that always needs one:** put it in that project's `.mcp.json` (project scope), as
-  `D:\job\saudi-eng-poc` does.
+  loads them with `--mcp-config` for that worker only. By hand: `claude --mcp-config (mcp-on-demand.py config sculta)`.
+- **A project that always needs one:** put it in that project's `.mcp.json` (project scope).
 To add a server, add it to the library, not with `claude mcp add -s user`. Backups of the configs
 from before the move: `D:\repo-backups\workflow-update-2026-12-24\*.before-mcp-move`.
-Tested 2026-12-24: all 8 library servers started and listed their tools; an engineering_copilot
-call returned its result.
+Tested 2026-12-24: all 9 library servers started and listed their tools; a call ran from another
+project folder with plain `python` and from PowerShell with stdin; a two-call `batch` on
+opencode_guarded ran in one session and left no processes; a `claude -p --mcp-config` session saw
+sculta's 4 tools.
 
 ## Starting a worker for a project
 

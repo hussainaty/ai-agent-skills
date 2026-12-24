@@ -6,11 +6,16 @@ stops it, so nothing stays in memory.
 
     mcp-on-demand.py list                              servers in the library
     mcp-on-demand.py tools <server>                    the server's tools and their arguments
-    mcp-on-demand.py call <server> <tool> '<json>'     run one tool; prints its result
-    mcp-on-demand.py call <server> <tool> @args.json   arguments from a file
+    mcp-on-demand.py call <server> <tool> -            run one tool, JSON arguments on stdin
+    mcp-on-demand.py call <server> <tool> "@args.json" arguments from a file (quote it in PowerShell)
+    mcp-on-demand.py call <server> <tool> '<json>'     inline JSON (bash; PowerShell 5.1 strips quotes)
+    mcp-on-demand.py batch <server> "@steps.json"      several calls in ONE server session:
+                                                       [{"tool": "...", "args": {...}}, ...]
     mcp-on-demand.py config <server>[,<server>...]     write a --mcp-config file for one session
 
-Needs the `mcp` Python package (the session-supervisor runtime has it).
+Servers that keep state between calls (job dispatch and polling, open documents) need `batch` or a
+session with --mcp-config. Any Python can start this script: without the `mcp` package it re-runs
+itself with MCP_PYTHON (default: the session-supervisor runtime).
 """
 import asyncio
 import json
@@ -20,6 +25,37 @@ import tempfile
 from pathlib import Path
 
 LIB = Path(os.environ.get("MCP_LIBRARY", r"D:\job\ai-browser\mcp-library.json"))
+RUNTIME = os.environ.get("MCP_PYTHON", r"C:\Users\HP\Documents\Codex\2026-10-29\fo\work\session-supervisor-runtime\Scripts\python.exe")
+
+try:
+    import mcp  # noqa: F401
+except ImportError:
+    if os.environ.get("_MCP_ON_DEMAND_REEXEC") or not Path(RUNTIME).exists():
+        sys.exit(f"the mcp package is missing and MCP_PYTHON ({RUNTIME}) is not usable")
+    import subprocess
+    env = dict(os.environ, _MCP_ON_DEMAND_REEXEC="1")
+    sys.exit(subprocess.call([RUNTIME, os.path.abspath(__file__), *sys.argv[1:]], env=env))
+
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
+
+def read_json(raw):
+    """'-' = stdin, '@file' = file (BOM tolerated), else inline JSON."""
+    if raw == "-":
+        return json.loads(sys.stdin.read().lstrip("\ufeff") or "{}")
+    if raw.startswith("@"):
+        return json.loads(Path(raw[1:]).read_text(encoding="utf-8-sig"))
+    return json.loads(raw)
+
+
+def show(res):
+    for c in res.content:
+        print(getattr(c, "text", None) or json.dumps(c.model_dump(), default=str)[:2000])
+    return bool(getattr(res, "is_error", getattr(res, "isError", False)))
 
 
 def library():
@@ -69,15 +105,24 @@ def main(argv):
             args = ", ".join(f"{a}{'' if a in req else '?'}" for a in props)
             print(f"{t.name}({args})\n    {(t.description or '').strip().splitlines()[0][:150] if t.description else ''}")
     elif cmd == "call" and len(rest) in (2, 3):
-        raw = rest[2] if len(rest) == 3 else "{}"
-        args = json.loads(Path(raw[1:]).read_text(encoding="utf-8") if raw.startswith("@") else raw)
+        args = read_json(rest[2] if len(rest) == 3 else "{}")
 
         async def call(s):
             return await s.call_tool(rest[1], args)
-        res = run(rest[0], call, timeout)
-        for c in res.content:
-            print(getattr(c, "text", None) or json.dumps(c.model_dump(), default=str)[:2000])
-        return 1 if getattr(res, "is_error", getattr(res, "isError", False)) else 0
+        return 1 if show(run(rest[0], call, timeout)) else 0
+    elif cmd == "batch" and len(rest) == 2:
+        steps = read_json(rest[1])
+
+        async def many(s):
+            out = []
+            for st in steps:
+                out.append((st["tool"], await s.call_tool(st["tool"], st.get("args", {}))))
+            return out
+        failed = 0
+        for tool, res in run(rest[0], many, timeout):
+            print(f"== {tool}")
+            failed += show(res)
+        return 1 if failed else 0
     elif cmd == "config" and len(rest) == 1:
         names = [n for n in rest[0].split(",") if n]
         cfg = {"mcpServers": {n: server(n) for n in names}}

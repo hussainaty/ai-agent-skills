@@ -48,7 +48,7 @@ supplies the tools and the feedback for any agent. Evidence and sources:
 
 ## Fast path: Sculta (shapes the spec generator cannot make)
 
-When the `sculta` MCP server or CLI is available, use it for parts beyond box or
+When the `sculta` MCP server or CLI is available (on demand: `workspace-hygiene/scripts/mcp-on-demand.py`, or `ai-work.ps1 -Mcp sculta`), use it for parts beyond box or
 cylinder bases: fillets and bevels, pockets, ribs, shells, bosses, gears, threads,
 lofts. It builds closed solids from short scripts, refuses booleans it had to fake,
 renders a 4-view PNG without a GPU and exports GLB, STL, 3MF and STEP. Keep the

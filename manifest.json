@@ -15,7 +15,12 @@
     {
       "name": "cad-agent",
       "description": "Lets any coding agent design parts for AutoCAD, Autodesk Inventor, Blender and 3D printing from one checked design spec - real dimensions, volume, mass, wall thickness and printer fit computed first, then a DXF drawing and AutoLISP solid for AutoCAD, a self-verifying Inventor COM script, a Blender preview and an STL whose mesh is checked against the math. Also routes to vetted live MCP connectors when AutoCAD or Inventor is installed. Use for mechanical parts, brackets, plates, flanges, enclosures, fixtures and 3D-print jobs, or when the user wants an agent to work inside AutoCAD or Inventor.",
-      "tree_sha256": "ca7102c34f21d5e6b23f25d0bbd85c2b5e5a16da689275106120646fa4d279aa"
+      "tree_sha256": "0c7c8864c840889a820d33e56103de001c5ac3841a0bcbffb799acd1ed4a55fc"
+    },
+    {
+      "name": "chatbot-to-agent",
+      "description": "Builds a company chatbot and turns it into a safe, cheap, observable agent in nine layers - system prompt, retrieval over the company's own documents (RAG), tools through MCP, role-based access with the user's identity on every tool call, prompt-injection guardrails and PII masking, caching and a small/large model router, tracing, automated evals that gate every change, and versioned prompts. Each layer has a failure it prevents and a test that proves it. Use when the user wants an assistant, support bot or internal agent for a business, or wants an existing chatbot to take actions safely.",
+      "tree_sha256": "b30e00b18633efd4d3143a273103390a818aa1498404e625ea5f3680c8ba48a3"
     },
     {
       "name": "client-profiling",
@@ -30,7 +35,7 @@
     {
       "name": "engineering-workflow",
       "description": "Run a proportionate end-to-end engineering workflow for substantial builds, changes and releases, using existing context, risk-based review and verification, and human decisions only when needed.",
-      "tree_sha256": "9bd081f07980a873cdf1cdc96a1c2296ae8e44313f9fb33401c74af2f2963056"
+      "tree_sha256": "714a8d6fdb4ae156905bda71ac7c57022741515c0ae738ab81c49eac70f5a4ce"
     },
     {
       "name": "global-memory-recovery",
@@ -85,7 +90,7 @@
     {
       "name": "workspace-hygiene",
       "description": "Open the right account's browser profile or CLI token on demand instead of keeping many accounts open, keep scratch work out of C:, and at the end of every task close the browsers and processes it opened and free RAM and disk. Use whenever a task needs a web dashboard or cloud account (Google, Supabase, Vercel, GitHub), creates scratch files, starts a dev server, or finishes.",
-      "tree_sha256": "0925987ef7bc7d54502f47de855e3d5f146cf8e7142f7ca2c6d3398f05cbdc64"
+      "tree_sha256": "0c20a06e28bc2f91e6032ce4264e2a8aeee174e50b49aa99bc93b367f71ecda7"
     }
   ]
 }

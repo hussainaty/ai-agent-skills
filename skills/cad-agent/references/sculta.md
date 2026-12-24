@@ -9,8 +9,14 @@ copied into this repository.
 ```bash
 npm install -g --ignore-scripts sculta-3d@0.5.0   # pin the exact version, never @latest
 npm audit signatures                              # in a project that depends on it: registry signature + build provenance
-claude mcp add -s user sculta -- node <npm root -g>/sculta-3d/bin/sculta-mcp.mjs --root D:/fuck_ai/cad   # one CAD work folder, never a folder holding client repos or account notes
 ```
+
+Register it on demand, not in every session: add an entry to the MCP library used by
+`workspace-hygiene/scripts/mcp-on-demand.py` (command `node`, args
+`<npm root -g>/sculta-3d/bin/sculta-mcp.mjs --root <one CAD work folder>`, never a folder holding client
+repos or account notes). Then call it per task (`mcp-on-demand.py call sculta eval "@args.json"`), or
+give a worker session `--mcp-config` (`ai-work.ps1 ... -Worker claude -Mcp sculta`). A project that
+always needs it can list it in its own `.mcp.json`.
 
 The npm package carries SLSA provenance: it was built by the repository's own
 `npm-publish.yml` from the release tag. That proves where it came from, not that
