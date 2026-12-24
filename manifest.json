@@ -30,7 +30,7 @@
     {
       "name": "config-root-cause",
       "description": "Diagnoses a brownfield failure whose cause may not be in the code - a dependency version or lock file, environment variable, config or YAML file, server or runtime setting, build/CI setting, permission or data state. Free-model workers survey each area read-only in parallel; the supervisor validates their claims, measures which changes cause the failure with delta debugging, and fixes only the smallest set of changes that resolves that one issue. Use when something \"worked before\", works on one machine but not another, broke after an upgrade or deploy, or fails without a code change.",
-      "tree_sha256": "88d22ae6fd9d488afc8975a8a790a30eaf9caba31a03400a91960b114e10729e"
+      "tree_sha256": "8c45b2234327fc42d4023b168c43cad4f2683f735a14a304d4d30a57acf480be"
     },
     {
       "name": "engineering-workflow",
@@ -60,7 +60,7 @@
     {
       "name": "session-supervisor",
       "description": "Manage related coding-agent sessions from one supervisor, delegate implementation and testing to suitable workers, and review their results.",
-      "tree_sha256": "1c402ca3a307d752aa796ccaef58779b631b5f3ca02b7299d17d209013c358e9"
+      "tree_sha256": "8f7810588a751e1ebb18537dd116e44a29e92fc7b5ac148f0c1c402f86c5b12a"
     },
     {
       "name": "session-wrap-up",
@@ -90,7 +90,7 @@
     {
       "name": "workspace-hygiene",
       "description": "Open the right account's browser profile or CLI token on demand instead of keeping many accounts open, keep scratch work out of C:, and at the end of every task close the browsers and processes it opened and free RAM and disk. Use whenever a task needs a web dashboard or cloud account (Google, Supabase, Vercel, GitHub), creates scratch files, starts a dev server, or finishes.",
-      "tree_sha256": "0c20a06e28bc2f91e6032ce4264e2a8aeee174e50b49aa99bc93b367f71ecda7"
+      "tree_sha256": "b3e491d5e3a33e2a4a4178b6b2dc30b65620aac543146b3c0064d9eb6e3b9748"
     }
   ]
 }

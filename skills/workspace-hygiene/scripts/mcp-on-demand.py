@@ -10,7 +10,9 @@ stops it, so nothing stays in memory.
     mcp-on-demand.py call <server> <tool> "@args.json" arguments from a file (quote it in PowerShell)
     mcp-on-demand.py call <server> <tool> '<json>'     inline JSON (bash; PowerShell 5.1 strips quotes)
     mcp-on-demand.py batch <server> "@steps.json"      several calls in ONE server session:
-                                                       [{"tool": "...", "args": {...}}, ...]
+                                                       [{"tool": "...", "args": {...}, "timeout_s": 900}, ...]
+                                                       (timeout per step; the server stops after the last step,
+                                                       so end with a wait/check step for dispatched jobs)
     mcp-on-demand.py config <server>[,<server>...]     write a --mcp-config file for one session
 
 Servers that keep state between calls (job dispatch and polling, open documents) need `batch` or a
@@ -78,7 +80,7 @@ async def _session(spec, fn, timeout):
     params = StdioServerParameters(command=spec["command"], args=spec.get("args", []), env=env, cwd=spec.get("cwd"))
     async with stdio_client(params) as (r, w), ClientSession(r, w) as s:
         await asyncio.wait_for(s.initialize(), timeout)
-        return await asyncio.wait_for(fn(s), timeout)
+        return await (asyncio.wait_for(fn(s), timeout) if timeout else fn(s))
 
 
 def run(name, fn, timeout):
@@ -114,15 +116,21 @@ def main(argv):
         steps = read_json(rest[1])
 
         async def many(s):
-            out = []
+            # Each step has its own timeout ("timeout_s" in the step, else MCP_CALL_TIMEOUT) and its
+            # result is printed as soon as it finishes; a timed-out step stops the batch.
+            failed = 0
             for st in steps:
-                out.append((st["tool"], await s.call_tool(st["tool"], st.get("args", {}))))
-            return out
-        failed = 0
-        for tool, res in run(rest[0], many, timeout):
-            print(f"== {tool}")
-            failed += show(res)
-        return 1 if failed else 0
+                print(f"== {st['tool']}", flush=True)
+                try:
+                    res = await asyncio.wait_for(s.call_tool(st["tool"], st.get("args", {})),
+                                                 float(st.get("timeout_s", timeout)))
+                except asyncio.TimeoutError:
+                    print(f"timed out after {st.get('timeout_s', timeout)} s; later steps not run", flush=True)
+                    return failed + 1
+                failed += show(res)
+                sys.stdout.flush()
+            return failed
+        return 1 if run(rest[0], many, None) else 0
     elif cmd == "config" and len(rest) == 1:
         names = [n for n in rest[0].split(",") if n]
         cfg = {"mcpServers": {n: server(n) for n in names}}

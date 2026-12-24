@@ -20,7 +20,12 @@ SOSP 2011, 546 real cases). So measure instead of guessing. Sources and numbers:
   fix. Only the supervisor edits files.
 - **Workers**: free models, read-only, one area each, run in parallel. Use
   `hermes_setup` to list free model ids, then `hermes_dispatch` (one call per
-  area, all in the same turn) with the project directory. If Hermes errors, use
+  area, all in the same turn) with the project directory. `hermes_supervisor` is
+  an on-demand server: if its tools are not in this session, run the survey in a
+  worker session that loads it (`ai-work.ps1 <project> "<task>" -Worker claude -Mcp hermes_supervisor,openrouter_free`)
+  or as one `mcp-on-demand.py batch hermes_supervisor` that dispatches and then
+  waits for every job. A one-shot `call` cannot dispatch: the server stops when the
+  call returns and the job is lost. If Hermes errors, use
   `openrouter_free_models` + `openrouter_free_complete` (on demand: `workspace-hygiene/scripts/mcp-on-demand.py call openrouter_free ...`) instead, pasting the
   relevant file excerpts with line numbers into the prompt, and set
   `reasoning_enabled: false`: reasoning models otherwise spend the whole token
