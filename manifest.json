@@ -15,7 +15,7 @@
     {
       "name": "cad-agent",
       "description": "Lets any coding agent design parts for AutoCAD, Autodesk Inventor, Blender and 3D printing from one checked design spec - real dimensions, volume, mass, wall thickness and printer fit computed first, then a DXF drawing and AutoLISP solid for AutoCAD, a self-verifying Inventor COM script, a Blender preview and an STL whose mesh is checked against the math. Also routes to vetted live MCP connectors when AutoCAD or Inventor is installed. Use for mechanical parts, brackets, plates, flanges, enclosures, fixtures and 3D-print jobs, or when the user wants an agent to work inside AutoCAD or Inventor.",
-      "tree_sha256": "21077b300c899bf19b8fd7bb8e48eb13651d5885cc822b03db10d0f3a226bd2e"
+      "tree_sha256": "52d3e99d394dbb8485229a23409f6b058d0e48f40ebb74843a2912f50fbb75e5"
     },
     {
       "name": "client-profiling",
@@ -30,7 +30,7 @@
     {
       "name": "engineering-workflow",
       "description": "Run a proportionate end-to-end engineering workflow for substantial builds, changes and releases, using existing context, risk-based review and verification, and human decisions only when needed.",
-      "tree_sha256": "28355d3490c8305333e5567621b4363d5fa5f6547cb64ef82a1ad0a0cefcc00a"
+      "tree_sha256": "9bd081f07980a873cdf1cdc96a1c2296ae8e44313f9fb33401c74af2f2963056"
     },
     {
       "name": "global-memory-recovery",

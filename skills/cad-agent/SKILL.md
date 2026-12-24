@@ -46,6 +46,19 @@ supplies the tools and the feedback for any agent. Evidence and sources:
 6. **Report** the numbers (volume, mass, thinnest wall), the files, the
    verification result, and what was not verified live.
 
+## Fast path: Sculta (shapes the spec generator cannot make)
+
+When the `sculta` MCP server or CLI is available, use it for parts beyond box or
+cylinder bases: fillets and bevels, pockets, ribs, shells, bosses, gears, threads,
+lofts. It builds closed solids from short scripts, refuses booleans it had to fake,
+renders a 4-view PNG without a GPU and exports GLB, STL, 3MF and STEP. Keep the
+same loop: write the numbers first, build, then read the result back (`inspect`:
+`WT=ok NM=0`, genus = number of through-holes, volume, size) and **look at the
+render**, because a valid solid can still be the wrong shape. Measured on this
+laptop (2026-12-24): three parts in 0.53 s through the MCP server against 3.5 s in
+a warm Blender, with about 5x shorter scripts and volumes matching Blender's to
+0.01 mm3. Setup, pitfalls and tested examples: [Sculta](references/sculta.md).
+
 ## Live AutoCAD or Inventor
 
 The scripts above work without either program installed. To let an agent
@@ -58,8 +71,9 @@ compare it to the spec's math, and stop on a mismatch.
 ## Limits
 
 - Geometry covered by the generator: box or cylinder bases with vertical
-  through-holes. Anything else (fillets, pockets, threads, sheet metal,
-  assemblies) is done with a live connector or by hand, checked with the same loop.
+  through-holes. Fillets, pockets, ribs, shells, gears and threads go through
+  Sculta; sheet metal and complex assemblies through a live connector or by hand,
+  checked with the same loop.
 - Circuit and electrical drawings are not generated here. Use AutoCAD
   Electrical or an EDA tool, and still verify the outputs.
 - Computed mass and walls are geometry checks, not engineering approval. Load,
