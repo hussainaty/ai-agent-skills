@@ -54,7 +54,7 @@ and give everything back when the task ends. Scripts are in `scripts/` (Windows 
 
 ## Starting a worker for a project
 
-`scripts/ai-work.ps1 <project> "<task>" [-Worker opencode|claude|codex]` opens a visible window in the
+`scripts/ai-work.ps1 <project> "<task>" [-Worker opencode|claude|codex|agy]` opens a visible window in the
 project folder and starts an autonomous worker. It never touches running sessions. Workers follow
 the global rule: they decide and act on their own, and ask only before something irreversible or
 outward-facing.
@@ -67,6 +67,12 @@ outward-facing.
 - `claude` opens the project's Chrome profile and starts Claude Code with `--chrome --permission-mode auto`
   on the project's account. Use it for anything that needs the browser or a dashboard.
 - `codex` runs Codex sandboxed (`-s workspace-write -a never`).
+- `agy` runs the Antigravity CLI 1.6.4 (`D:\job\ai-tools\agy\bin\agy.exe`, Google-signed, on the user's
+  Google AI Pro sign-in) with `--mode accept-edits -i <task>`; default model `gemini-helium-high`, others
+  from `agy models`. Good for long documents, research write-ups and a second opinion; it does not
+  generate Veo video (no built-in tool as of 2026-12-24). Check quota with `agy usage`. Headless, read
+  only: `agy -p "<prompt>" --mode plan --model gemini-helium-medium` (tested 2026-12-24: correct
+  cantilever deflection, 11.5 s). Never pass `--dangerously-skip-permissions`.
 - `-DryRun` prints the plan without starting anything.
 - `"defaultWorker"` in a project's entry picks its worker when `-Worker` is not given (for example
   `claude` for a project whose work is mostly in the browser).

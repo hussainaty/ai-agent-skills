@@ -1,11 +1,13 @@
 # ai-work.ps1 - start a visible, autonomous worker for one project in its own window.
 # It opens the Chrome profile that holds that project's accounts and starts Claude Code (with
-# Claude in Chrome, permission mode auto), OpenCode with the free DeepSeek V4.1 Flash, or Codex
-# (sandboxed workspace-write, no prompts) in the project folder, on the right Claude account.
+# Claude in Chrome, permission mode auto), OpenCode with the free DeepSeek V4.1 Flash, Codex
+# (sandboxed workspace-write, no prompts) or the Antigravity CLI (Gemini on the user's Google AI Pro
+# plan, accept-edits mode) in the project folder, on the right Claude account.
 # It never touches running sessions.
 #
-#   ai-work.ps1 <project> "<task>" [-Worker opencode|claude|codex] [-Model <provider/model>] [-NoChrome] [-DryRun]
+#   ai-work.ps1 <project> "<task>" [-Worker opencode|claude|codex|agy] [-Model <provider/model>] [-NoChrome] [-DryRun]
 #   opencode (default): code work, free. claude: anything needing the browser or a Claude account.
+#   agy: long documents, research write-ups and second opinions on Gemini (weekly Google quota).
 #
 # Projects and their folder, Claude account and Chrome profile come from projects.json in
 # $env:AI_BROWSER_HOME (default D:\job\ai-browser; local, no secrets). See projects.example.json.
@@ -13,7 +15,7 @@
 param(
     [Parameter(Position = 0, Mandatory = $true)] [string]$Project,
     [Parameter(Position = 1)] [string]$Task = '',
-    [ValidateSet('', 'opencode', 'claude', 'codex')] [string]$Worker = '',
+    [ValidateSet('', 'opencode', 'claude', 'codex', 'agy')] [string]$Worker = '',
     [string]$Model = 'opencode/deepseek-v4.1-flash-free',
     [switch]$NoChrome,
     [switch]$DryRun
@@ -62,6 +64,11 @@ if ($Worker -eq 'claude') {
         # The TUI's --prompt only pre-fills the box, so run the task first (it streams in this
         # window), then reopen the same session in the TUI for follow-ups.
         $runner += "if (`$task.Trim()) { opencode run --dir '$($p.dir)' -m '$Model' `$full; opencode '$($p.dir)' -m '$Model' --continue } else { opencode '$($p.dir)' -m '$Model' }"
+    } elseif ($Worker -eq 'agy') {
+        # Antigravity CLI: -Model is an agy model id (agy models); default Gemini Helium High.
+        $agyModel = if ($PSBoundParameters.ContainsKey('Model')) { $Model } else { 'gemini-helium-high' }
+        $agy = if ($env:AGY_EXE) { $env:AGY_EXE } else { 'D:\job\ai-tools\agy\bin\agy.exe' }
+        $runner += "if (`$task.Trim()) { & '$agy' --mode accept-edits --model '$agyModel' -i `$full } else { & '$agy' --mode accept-edits --model '$agyModel' }"
     } else {
         $runner += "if (`$task.Trim()) { codex -C '$($p.dir)' -s workspace-write -a never `$full } else { codex -C '$($p.dir)' -s workspace-write -a never }"
     }
