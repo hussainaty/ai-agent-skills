@@ -143,6 +143,14 @@ def check_skill(path, strict_name=False):
             owner = CROSS_SKILL_RE.search((context.rstrip() + " " + line[:m.start()]).rstrip(" ("))
             root = os.path.join(os.path.dirname(base), owner.group(1)) if owner else base
             target = os.path.normpath(os.path.join(root, t.rstrip("/")))
+            other = owner.group(1) if owner else _sibling_skill(base, target)
+            if not os.path.exists(target) and other and not os.path.isdir(os.path.join(os.path.dirname(base), other)):
+                found = _skill_in_areas(base, other)
+                if found:
+                    target = os.path.normpath(os.path.join(found, os.path.relpath(target, os.path.join(os.path.dirname(base), other))))
+                else:
+                    warnings.append(f"reference {t!r} is in skill {other!r} from another area repo (not checked out here)")
+                    continue
             if not os.path.exists(target):
                 errors.append(f"broken reference {t!r}" + (f" in skill {owner.group(1)!r}" if owner else ""))
     if BACKSLASH_PATH_RE.search(body):
@@ -180,6 +188,30 @@ def find_skills(roots):
             dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
             if "SKILL.md" in files:
                 yield os.path.join(root, "SKILL.md")
+
+
+
+def _sibling_skill(base, target):
+    """Name of the sibling skill a ../other-skill/... link points into, if any."""
+    rel = os.path.relpath(target, os.path.dirname(base)).replace("\\", "/")
+    head = rel.split("/")[0]
+    return None if head in ("..", ".", os.path.basename(base)) else head
+
+
+def _skill_in_areas(base, name):
+    """Look for a skill in sibling area repos checked out under the umbrella (areas/*/skills/<name>)."""
+    d = os.path.abspath(base)
+    while True:
+        parent = os.path.dirname(d)
+        if parent == d:
+            return None
+        d = parent
+        areas = os.path.join(d, "areas")
+        if os.path.isdir(areas):
+            for a in sorted(os.listdir(areas)):
+                cand = os.path.join(areas, a, "skills", name)
+                if os.path.isdir(cand):
+                    return cand
 
 
 def main(argv):
