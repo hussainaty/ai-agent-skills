@@ -9,7 +9,7 @@ git clone --recurse-submodules https://github.com/hussainaty/ai-agent-skills.git
 | # | Area | Contents |
 |---|---|---|
 | 1 | [Software engineering, testing and the build cycle](areas/skills-software-engineering) | 4 own, 9 vendored packs |
-| 2 | [Blender and animation](areas/skills-blender-animation) | 1 own, 1 vendored packs |
+| 2 | [Blender and animation](areas/skills-blender-animation) | 1 own, 6 vendored packs |
 | 3 | [Finance and stock markets](areas/skills-finance-markets) | 0 own (scope note) |
 | 4 | [CAD and Inventor for circuits and electronics](areas/skills-cad-electronics) | 0 own (scope note) |
 | 5 | [CAD and Inventor for mechanical parts and 3D printing](areas/skills-cad-mechanical-3dprint) | 1 own |

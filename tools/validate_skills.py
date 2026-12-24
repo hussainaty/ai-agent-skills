@@ -239,6 +239,9 @@ def _skill_in_areas(base, name):
 
 
 def main(argv):
+    for stream in (sys.stdout, sys.stderr):   # skill text can be any language; never crash on a cp1252 console
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     as_json = "--json" in argv
     strict = "--strict-name" in argv
     roots = [a for a in argv if not a.startswith("--")] or ["."]
