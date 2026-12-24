@@ -111,19 +111,26 @@ Copy a skill folder into your agent's skills directory:
 - Codex: `~/.codex/skills/<skill>/` or `<repo>/.agents/skills/<skill>/`
 
 ```bash
-git clone https://github.com/hussainaty/ai-agent-skills
+git clone --recurse-submodules https://github.com/hussainaty/ai-agent-skills
 cp -r ai-agent-skills/areas/skills-software-engineering/skills/verified-code-translation ~/.claude/skills/
 ```
 
+(Already cloned without `--recurse-submodules`? Run `git submodule update --init` inside it.)
+
 Or use the pack tool (standard library only), which verifies hashes and
-frontmatter before installing:
+frontmatter before installing. Each repo has its own manifest, so run it at the
+root for the core skills and again inside each area for that area's skills:
 
 ```bash
-python tools/skill_pack.py verify     # checks manifest.json against skills/
+python tools/skill_pack.py verify     # checks manifest.json against skills/ (core skills)
 python tools/skill_pack.py list
 python tools/skill_pack.py install --help
-python tools/validate_skills.py skills   # checks each SKILL.md against the Agent Skills format
+for a in areas/*/; do [ -f "$a/tools/skill_pack.py" ] && (cd "$a" && python tools/skill_pack.py verify); done
+python tools/validate_skills.py          # checks every SKILL.md, core and areas, against the Agent Skills format
 ```
+
+To change an area skill: `cd areas/<repo> && git switch main`, commit and push there, then
+commit the new submodule pin here (`git add areas/<repo>`).
 
 `validate_skills.py` follows Anthropic's
 [skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices).
