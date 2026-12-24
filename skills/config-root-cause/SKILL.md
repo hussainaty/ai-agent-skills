@@ -21,7 +21,7 @@ SOSP 2011, 546 real cases). So measure instead of guessing. Sources and numbers:
 - **Workers**: free models, read-only, one area each, run in parallel. Use
   `hermes_setup` to list free model ids, then `hermes_dispatch` (one call per
   area, all in the same turn) with the project directory. If Hermes errors, use
-  `openrouter_free_models` + `openrouter_free_complete` instead, pasting the
+  `openrouter_free_models` + `openrouter_free_complete` (on demand: `workspace-hygiene/scripts/mcp-on-demand.py call openrouter_free ...`) instead, pasting the
   relevant file excerpts with line numbers into the prompt, and set
   `reasoning_enabled: false`: reasoning models otherwise spend the whole token
   budget thinking and return nothing. No free route available → do the survey

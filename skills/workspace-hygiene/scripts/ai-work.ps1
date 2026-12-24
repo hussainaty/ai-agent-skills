@@ -8,6 +8,8 @@
 #   ai-work.ps1 <project> "<task>" [-Worker opencode|claude|codex|agy] [-Model <provider/model>] [-NoChrome] [-DryRun]
 #   opencode (default): code work, free. claude: anything needing the browser or a Claude account.
 #   agy: long documents, research write-ups and second opinions on Gemini (weekly Google quota).
+#   -Mcp a,b: load these servers from the on-demand MCP library for this worker only (claude workers).
+#   Other workers call a server per task with mcp-on-demand.py.
 #
 # Projects and their folder, Claude account and Chrome profile come from projects.json in
 # $env:AI_BROWSER_HOME (default D:\job\ai-browser; local, no secrets). See projects.example.json.
@@ -17,6 +19,7 @@ param(
     [Parameter(Position = 1)] [string]$Task = '',
     [ValidateSet('', 'opencode', 'claude', 'codex', 'agy')] [string]$Worker = '',
     [string]$Model = 'opencode/deepseek-v4.1-flash-free',
+    [string[]]$Mcp = @(),
     [switch]$NoChrome,
     [switch]$DryRun
 )
@@ -55,6 +58,7 @@ $runner += "`$task = Get-Content -Raw -LiteralPath '$runDir\task.txt'"
 if ($Worker -eq 'claude') {
     $flags = "--permission-mode auto --append-system-prompt-file '$runDir\hint.txt'"
     if ($useChrome) { $flags += ' --chrome' }
+    if ($Mcp) { $flags += " --mcp-config '$runDir\mcp.json'" }
     $runner += "if (`$task.Trim()) { claude $flags `$task } else { claude $flags }"
 } else {
     $runner += "`$full = `$task + [Environment]::NewLine + [Environment]::NewLine + (Get-Content -Raw -LiteralPath '$runDir\hint.txt')"
@@ -77,6 +81,7 @@ if ($Worker -eq 'claude') {
 if ($DryRun) {
     "project : $Project -> $($p.dir)"
     "worker  : $Worker$(if ($p.claudeConfigDir) { " (config $($p.claudeConfigDir))" })"
+    "mcp     : $(if ($Mcp) { ($Mcp -join ',') + $(if ($Worker -ne 'claude') { ' (claude workers only; use mcp-on-demand.py)' }) } else { 'global only' })"
     "chrome  : $(if ($useChrome) { "$($p.chromeProfile) ($($p.chromeLabel))" } else { 'none' })"
     "docker  : $(if ($p.docker) { 'needed; started if not running' } else { 'no' })"
     "runner  :"; $runner | ForEach-Object { "  $_" }
@@ -87,6 +92,17 @@ New-Item -ItemType Directory -Force -Path $runDir | Out-Null
 Set-Content -LiteralPath "$runDir\task.txt" -Value $Task -Encoding UTF8
 Set-Content -LiteralPath "$runDir\hint.txt" -Value $hint -Encoding UTF8
 Set-Content -LiteralPath "$runDir\run.ps1" -Value ($runner -join "`r`n") -Encoding UTF8
+if ($Mcp -and $Worker -eq 'claude') {
+    $libFile = if ($env:MCP_LIBRARY) { $env:MCP_LIBRARY } else { Join-Path $home_ 'mcp-library.json' }
+    $lib = (Get-Content $libFile -Raw | ConvertFrom-Json).mcpServers
+    $pick = [ordered]@{}
+    foreach ($n in ($Mcp -split ',' | Where-Object { $_ })) {
+        if (-not $lib.$n) { throw "unknown MCP server '$n'; known: $(($lib.PSObject.Properties.Name) -join ', ')" }
+        $pick[$n] = $lib.$n
+    }
+    # UTF-8 without BOM: Claude Code reads this file as JSON
+    [IO.File]::WriteAllText("$runDir\mcp.json", (@{ mcpServers = $pick } | ConvertTo-Json -Depth 6))
+}
 
 if ($p.docker) {
     # The project runs in Docker: make sure the engine is up before the worker starts.

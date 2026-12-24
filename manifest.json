@@ -25,7 +25,7 @@
     {
       "name": "config-root-cause",
       "description": "Diagnoses a brownfield failure whose cause may not be in the code - a dependency version or lock file, environment variable, config or YAML file, server or runtime setting, build/CI setting, permission or data state. Free-model workers survey each area read-only in parallel; the supervisor validates their claims, measures which changes cause the failure with delta debugging, and fixes only the smallest set of changes that resolves that one issue. Use when something \"worked before\", works on one machine but not another, broke after an upgrade or deploy, or fails without a code change.",
-      "tree_sha256": "c7cc2f79790a2539adc79b55c2194f7c446c002c05da447038e96aa20fb5dfcf"
+      "tree_sha256": "88d22ae6fd9d488afc8975a8a790a30eaf9caba31a03400a91960b114e10729e"
     },
     {
       "name": "engineering-workflow",
@@ -85,7 +85,7 @@
     {
       "name": "workspace-hygiene",
       "description": "Open the right account's browser profile or CLI token on demand instead of keeping many accounts open, keep scratch work out of C:, and at the end of every task close the browsers and processes it opened and free RAM and disk. Use whenever a task needs a web dashboard or cloud account (Google, Supabase, Vercel, GitHub), creates scratch files, starts a dev server, or finishes.",
-      "tree_sha256": "470f4e7818d5662e26de39b1a4d7f1d2a1045ce613b9e05aec264f42a3dd25cb"
+      "tree_sha256": "0925987ef7bc7d54502f47de855e3d5f146cf8e7142f7ca2c6d3398f05cbdc64"
     }
   ]
 }

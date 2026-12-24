@@ -52,9 +52,27 @@ and give everything back when the task ends. Scripts are in `scripts/` (Windows 
    copy is signed out: Chrome encrypts sign-in cookies so they work only in the original profile
    folder (tested 2026-12-11 with Google, GitHub and Vercel). Use the profiles `setup` creates.
 
+## MCP servers on demand
+
+Only `session_supervisor` loads in every session. The other servers (sculta, engineering_copilot,
+openrouter_free, opencode_guarded, opencode_supervisor, opencode_openrouter, hermes_supervisor,
+codex_project_metadata) live in `D:\job\ai-browser\mcp-library.json` (`MCP_LIBRARY` overrides it;
+same shape as `.mcp.json`, no secrets) and start only for the task that needs them:
+- **One call from any session:** `scripts/mcp-on-demand.py list | tools <server> | call <server> <tool> '<json>'`
+  with a Python that has `mcp` (`work\session-supervisor-runtime\Scripts\python.exe`). The server
+  starts, runs that tool, and stops. Use `tools` first to see the argument names.
+- **A whole worker session:** `scripts/ai-work.ps1 <project> "<task>" -Worker claude -Mcp sculta,openrouter_free`
+  loads them with `--mcp-config` for that worker only.
+- **A project that always needs one:** put it in that project's `.mcp.json` (project scope), as
+  `D:\job\saudi-eng-poc` does.
+To add a server, add it to the library, not with `claude mcp add -s user`. Backups of the configs
+from before the move: `D:\repo-backups\workflow-update-2026-12-24\*.before-mcp-move`.
+Tested 2026-12-24: all 8 library servers started and listed their tools; an engineering_copilot
+call returned its result.
+
 ## Starting a worker for a project
 
-`scripts/ai-work.ps1 <project> "<task>" [-Worker opencode|claude|codex|agy]` opens a visible window in the
+`scripts/ai-work.ps1 <project> "<task>" [-Worker opencode|claude|codex|agy] [-Mcp a,b]` opens a visible window in the
 project folder and starts an autonomous worker. It never touches running sessions. Workers follow
 the global rule: they decide and act on their own, and ask only before something irreversible or
 outward-facing.
