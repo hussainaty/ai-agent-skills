@@ -1,6 +1,6 @@
 ## Areas
 
-This repo is the umbrella: it keeps the skills every area uses (core) and pulls the 9 area repos in as submodules.
+This repo is the umbrella: it keeps the skills every area uses (core) and pulls the 10 area repos in as submodules.
 
 ```bash
 git clone --recurse-submodules https://github.com/hussainaty/ai-agent-skills.git
@@ -14,9 +14,10 @@ git clone --recurse-submodules https://github.com/hussainaty/ai-agent-skills.git
 | 4 | [CAD and Inventor for circuits and electronics](areas/skills-cad-electronics) | 0 own (scope note) |
 | 5 | [CAD and Inventor for mechanical parts and 3D printing](areas/skills-cad-mechanical-3dprint) | 1 own |
 | 6 | [CAD and Inventor for civil and architecture](areas/skills-cad-civil-architecture) | 0 own (scope note) |
-| 7 | [AI, machine learning and agentic work](areas/skills-ai-agents) | 5 own, 4 vendored packs |
+| 7 | [AI, machine learning and agentic work](areas/skills-ai-agents) | 6 own, 4 vendored packs |
 | 8 | [Mathematical functions and proofs](areas/skills-math-proofs) | 0 own (scope note) |
 | 9 | [Quantum theory mathematics](areas/skills-quantum-math) | 0 own (scope note) |
+| 10 | [Software security](areas/skills-software-security) | 2 own |
 
 Core skills kept here: `working-context-notebook`, `workflow-preflight`, `session-wrap-up`, `global-memory-recovery`, `workspace-hygiene`, `client-profiling`, `scrapegraphai-research`.
 Each area repo has its own `tools/` (validator and installer) and can be cloned on its own.
@@ -89,6 +90,9 @@ lists what was taken from five open implementations and what was left out.
 | [`working-context-notebook`](skills/working-context-notebook) | The main working flow: goal, facts with sources, tracker, ruled-out attempts, and next step in one notebook; `check`/`accept` validate each edit, `recall` re-reads a bounded part of a logged event, `diff` and `history` show what changed, and budget reminders fire at 50, 75, and 90%. |
 | [`session-wrap-up`](skills/session-wrap-up) | One dated file of decisions (not dialogue) per session plus one index; reads back only the relevant entries next time. |
 | [`chatbot-to-agent`](areas/skills-ai-agents/skills/chatbot-to-agent) | Turns a company chatbot into a safe agent in nine tested layers: system prompt, RAG with citations, MCP tools, role-based access with the user's identity on each tool call, injection guardrails and PII masking, caching and a small/large model router, tracing, evals that gate every change, versioned prompts. |
+| [`skill-eval`](areas/skills-ai-agents/skills/skill-eval) | Measures whether a skill helps: runs its eval cases with and without it (isolated home, 3+ runs per arm, free deterministic checks) on top of `claude plugin eval`, and checks the bench first with a lift skill (+1.00) and a placebo (0.00). Reports "too easy" when the baseline already passes. |
+| [`secret-scan-and-rotate`](areas/skills-software-security/skills/secret-scan-and-rotate) | Finds leaked keys in files and the whole git history with values masked, flags keys that are gone from the code but still in history, and walks through rotating them without downtime. |
+| [`secure-baseline`](areas/skills-software-security/skills/secure-baseline) | Pass/fail security checklist for small projects: secrets, .env handling, lockfiles, debug mode, Supabase service_role in frontend and tables without RLS, open Firebase rules, CORS, JWT/TLS checks, SQL strings, root containers, unsafe GitHub Actions, live security headers and cookies. |
 | [`client-profiling`](skills/client-profiling) | Private per-client profiles from a CRM export, mapped to product capabilities. Refuses to write inside a git repo and skips phone/email columns. |
 | [`workflow-preflight`](skills/workflow-preflight) | Before substantive work, picks the smallest set of installed skills that covers the task, or decides none is needed. Includes routing evals. |
 | [`agent-workflow-pipeline`](areas/skills-ai-agents/skills/agent-workflow-pipeline) | Coordinates repository context (Graphify), public research, implementation, verification, and optional local model routing across Claude Code, Codex, OpenCode, Hermes, Coder, and TrueForge. |

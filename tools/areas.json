@@ -19,7 +19,8 @@
     "session-supervisor",
     "workflow-all",
     "agent-workflow-pipeline",
-    "remote-agent-graphify"
+    "remote-agent-graphify",
+    "skill-eval"
   ],
   "skills-math-proofs": [],
   "skills-quantum-math": [],
@@ -31,5 +32,9 @@
     "workspace-hygiene",
     "client-profiling",
     "scrapegraphai-research"
+  ],
+  "skills-software-security": [
+    "secret-scan-and-rotate",
+    "secure-baseline"
   ]
 }

@@ -25,3 +25,6 @@
 [submodule "areas/skills-quantum-math"]
 	path = areas/skills-quantum-math
 	url = ../skills-quantum-math
+[submodule "areas/skills-software-security"]
+	path = areas/skills-software-security
+	url = ../skills-software-security
