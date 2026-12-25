@@ -5,7 +5,7 @@
     {
       "name": "client-profiling",
       "description": "Builds private, per-client profiles from a CRM export (xlsx or csv) and the project's own product docs - archetype, decision unit, needs mapped to product capabilities, deal risks, recommended pitch, and scope control - so sales follow-ups and engineering requirements reflect each client. Use when the user shares a CRM, lead list, or client notes and asks to profile, segment, prioritize, or prepare for clients, or when the engineering workflow needs client context. Keeps all client data local and out of repositories.",
-      "tree_sha256": "40f5986abd75fc6644d14d5889757208acd4ad3b2c8d0a27ad4178cd06ca5487"
+      "tree_sha256": "9f202291be4e67089be6b82061db47b1255d3789fa4a169d7db9b4c2f009be75"
     },
     {
       "name": "disk-triage",

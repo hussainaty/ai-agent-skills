@@ -51,6 +51,19 @@ def inside_git(path: Path) -> bool:
     return r.returncode == 0 and r.stdout.strip() == "true"
 
 
+def tidy(value) -> str:
+    """A client name on one line with single spaces; '' for an empty cell."""
+    return " ".join(str(value if value is not None else "").split())
+
+
+def find_column(header: list[str], wanted: str) -> int | None:
+    """The exact name first, then the same name with other capitals if only one column has it."""
+    if wanted in header:
+        return header.index(wanted)
+    same = [i for i, h in enumerate(header) if h and h.casefold() == wanted.casefold()]
+    return same[0] if len(same) == 1 else None
+
+
 def slug(text: str) -> str:
     return re.sub(r"[^\w]+", "-", text.lower()).strip("-")[:40] or "client"
 
@@ -80,32 +93,35 @@ def main(argv: list[str]) -> int:
     if inside_git(a.out) and not a.allow_git:
         print(f"refusing: {a.out} is inside a git work tree; choose a private folder", file=sys.stderr)
         return 2
-    by_name = {h.casefold(): h for h in header if h}
     wanted = [s.strip() for s in a.skip.split(",") if s.strip()]
-    unknown = [s for s in [*wanted, a.name_col] if s.casefold() not in by_name]
-    if unknown:                                  # a typo must never let a private column through
-        print(f"refusing: no such column: {unknown}; run --inspect to see the names", file=sys.stderr)
-        return 2
     skipped = {s.casefold() for s in wanted}
+    name_idx = find_column(header, a.name_col.strip())
+    unknown = [s for s in wanted if s.casefold() not in {h.casefold() for h in header if h}]
+    if name_idx is None:
+        unknown.append(a.name_col)
+    if unknown:                                  # a typo must never let a private column through
+        print(f"refusing: no such column, or more than one: {unknown}; run --inspect to see the names", file=sys.stderr)
+        return 2
     skip = {h for h in header if h.casefold() in skipped}
-    if by_name[a.name_col.casefold()] in skip:
+    if header[name_idx] in skip:
         print("refusing: --name-col is also in --skip, but every profile shows the name", file=sys.stderr)
         return 2
     flagged = [h for h in header if SENSITIVE_HINTS.search(h) and h not in skip]
     if flagged:
         print(f"note: these columns look sensitive and are not in --skip: {flagged}", file=sys.stderr)
     analysis = json.loads(a.analysis.read_text(encoding="utf-8")) if a.analysis else {}
-    name_idx = header.index(by_name[a.name_col.casefold()])
-    names = {str(r[name_idx]).strip() for r in rows if len(r) > name_idx}
-    if unused := sorted(set(analysis) - names):
+    analysis = {tidy(k): v for k, v in analysis.items()}
+    names = [tidy(row[name_idx]) if len(row) > name_idx else "" for row in rows]
+    if unused := sorted(set(analysis) - set(names)):
         print(f"note: --analysis has clients that are not in the CRM: {unused}", file=sys.stderr)
 
     out = a.out / "profiles"
     out.mkdir(parents=True, exist_ok=True)
     index = [f"# Client profiles (PRIVATE)\n\nBuilt {date.today()} from `{a.crm.name}`.\n",
              "| # | Client | Archetype |", "|---|---|---|"]
+    written = set()
     for n, row in enumerate(rows, 1):
-        name = " ".join(str(row[name_idx] if len(row) > name_idx and row[name_idx] is not None else "").split()) or f"Client {n}"
+        name = names[n - 1] or f"Client {n}"
         info = analysis.get(name, {})
         fname = f"{n:02d}-{slug(name)}.md"
         lines = [f"# {name}", "", "## Profile (analysis)", ""]
@@ -115,9 +131,15 @@ def main(argv: list[str]) -> int:
             if h and h not in skip and v not in (None, ""):
                 lines.append(f"- **{h}:** {v.date() if hasattr(v, 'date') else v}")
         (out / fname).write_text("\n".join(lines) + "\n", encoding="utf-8")
-        index.append(f"| {n} | [{re.sub(r'([|\[\]])', r'\\\1', name)}](profiles/{fname}) | {info.get('archetype', '')} |")
+        written.add(fname)
+        shown = re.sub(r"([|\[\]])", r"\\\1", name)
+        index.append(f"| {n} | [{shown}](profiles/{fname}) | {info.get('archetype', '')} |")
     (a.out / "README.md").write_text("\n".join(index) + "\n", encoding="utf-8")
     print(f"wrote {len(rows)} profiles to {out}")
+    old = sorted(p.name for p in out.glob("*.md") if p.name not in written)
+    if old:
+        print(f"WARNING: {len(old)} profiles from an earlier run are still in {out} and may hold columns that are skipped now. "
+              f"Check and delete them: {', '.join(old[:10])}{' ...' if len(old) > 10 else ''}", file=sys.stderr)
     return 0
 
 

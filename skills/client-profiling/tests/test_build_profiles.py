@@ -54,6 +54,25 @@ class Profiles(unittest.TestCase):
         self.assertEqual(self.build("--skip", "client")[0], 2)
         self.assertFalse(self.out.exists())
 
+    def test_columns_that_differ_only_in_capitals(self):
+        self.crm.write_text("name,Name,Stage\nlow,High,Lead\n", encoding="utf-8")
+        self.assertEqual(self.run_main("--out", str(self.out), "--name-col", "Name")[0], 0)
+        self.assertIn("# High", self.text())
+        self.assertEqual(self.run_main("--out", str(self.out), "--name-col", "NAME")[0], 2)
+
+    def test_names_match_whatever_the_spacing(self):
+        self.crm.write_text('Client,Stage,City\n"Big  Co",Lead,Cairo\n', encoding="utf-8")
+        a = self.dir / "a.json"
+        a.write_text(json.dumps({"Big  Co": {"needs": "fast setup"}}), encoding="utf-8")
+        _, _, err = self.build("--analysis", str(a))
+        self.assertIn("fast setup", self.text()); self.assertNotIn("not in the CRM", err)
+
+    def test_profiles_left_from_an_earlier_run_are_reported(self):
+        self.build("--skip", "Phone")
+        self.crm.write_text("Client,Phone,Email\nNew,1,n@example.invalid\n", encoding="utf-8")
+        _, _, err = self.build("--skip", "Phone,Email")
+        self.assertIn("WARNING: 3 profiles", err); self.assertIn("01-acme-co.md", err); self.assertNotIn("01-new.md", err)
+
     def test_refuses_a_git_folder(self):
         code, _, err = self.build(git=True)
         self.assertEqual(code, 2); self.assertIn("git", err); self.assertFalse(self.out.exists())
