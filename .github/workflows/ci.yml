@@ -29,6 +29,8 @@ jobs:
           for f in skills/*/requirements.txt areas/*/skills/*/requirements.txt; do if [ -f "$f" ]; then python -m pip install -r "$f"; fi; done
       - name: Validate skill metadata, core and every area (agentskills.io format)
         run: python tools/validate_skills.py
+      - name: Check that every file the skills point to exists
+        run: python tools/check_refs.py
       - name: Verify manifest hashes, core and every area
         shell: bash
         run: |

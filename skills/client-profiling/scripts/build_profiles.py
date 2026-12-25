@@ -80,19 +80,32 @@ def main(argv: list[str]) -> int:
     if inside_git(a.out) and not a.allow_git:
         print(f"refusing: {a.out} is inside a git work tree; choose a private folder", file=sys.stderr)
         return 2
-    skip = {s.strip() for s in a.skip.split(",") if s.strip()}
+    by_name = {h.casefold(): h for h in header if h}
+    wanted = [s.strip() for s in a.skip.split(",") if s.strip()]
+    unknown = [s for s in [*wanted, a.name_col] if s.casefold() not in by_name]
+    if unknown:                                  # a typo must never let a private column through
+        print(f"refusing: no such column: {unknown}; run --inspect to see the names", file=sys.stderr)
+        return 2
+    skipped = {s.casefold() for s in wanted}
+    skip = {h for h in header if h.casefold() in skipped}
+    if by_name[a.name_col.casefold()] in skip:
+        print("refusing: --name-col is also in --skip, but every profile shows the name", file=sys.stderr)
+        return 2
     flagged = [h for h in header if SENSITIVE_HINTS.search(h) and h not in skip]
     if flagged:
         print(f"note: these columns look sensitive and are not in --skip: {flagged}", file=sys.stderr)
     analysis = json.loads(a.analysis.read_text(encoding="utf-8")) if a.analysis else {}
-    name_idx = header.index(a.name_col)
+    name_idx = header.index(by_name[a.name_col.casefold()])
+    names = {str(r[name_idx]).strip() for r in rows if len(r) > name_idx}
+    if unused := sorted(set(analysis) - names):
+        print(f"note: --analysis has clients that are not in the CRM: {unused}", file=sys.stderr)
 
     out = a.out / "profiles"
     out.mkdir(parents=True, exist_ok=True)
     index = [f"# Client profiles (PRIVATE)\n\nBuilt {date.today()} from `{a.crm.name}`.\n",
              "| # | Client | Archetype |", "|---|---|---|"]
     for n, row in enumerate(rows, 1):
-        name = str(row[name_idx]).strip()
+        name = " ".join(str(row[name_idx] if len(row) > name_idx and row[name_idx] is not None else "").split()) or f"Client {n}"
         info = analysis.get(name, {})
         fname = f"{n:02d}-{slug(name)}.md"
         lines = [f"# {name}", "", "## Profile (analysis)", ""]
@@ -102,7 +115,7 @@ def main(argv: list[str]) -> int:
             if h and h not in skip and v not in (None, ""):
                 lines.append(f"- **{h}:** {v.date() if hasattr(v, 'date') else v}")
         (out / fname).write_text("\n".join(lines) + "\n", encoding="utf-8")
-        index.append(f"| {n} | [{name}](profiles/{fname}) | {info.get('archetype', '')} |")
+        index.append(f"| {n} | [{re.sub(r'([|\[\]])', r'\\\1', name)}](profiles/{fname}) | {info.get('archetype', '')} |")
     (a.out / "README.md").write_text("\n".join(index) + "\n", encoding="utf-8")
     print(f"wrote {len(rows)} profiles to {out}")
     return 0

@@ -5,7 +5,7 @@
     {
       "name": "client-profiling",
       "description": "Builds private, per-client profiles from a CRM export (xlsx or csv) and the project's own product docs - archetype, decision unit, needs mapped to product capabilities, deal risks, recommended pitch, and scope control - so sales follow-ups and engineering requirements reflect each client. Use when the user shares a CRM, lead list, or client notes and asks to profile, segment, prioritize, or prepare for clients, or when the engineering workflow needs client context. Keeps all client data local and out of repositories.",
-      "tree_sha256": "62222a8cd49edb4550607daff576a3dff033abc33b05fb83ce2db91ec04b714d"
+      "tree_sha256": "40f5986abd75fc6644d14d5889757208acd4ad3b2c8d0a27ad4178cd06ca5487"
     },
     {
       "name": "disk-triage",
@@ -20,7 +20,7 @@
     {
       "name": "scrapegraphai-research",
       "description": "Prefer ScrapeGraphAI v2 and Exa's browser-based search for permitted public-web research, source discovery, and structured fact extraction when available. Also installs, updates, and uses Agent Reach for platform content such as YouTube, GitHub, Reddit, Twitter/X, Bilibili, and RSS, including when the user pastes an Agent Reach install.md or update.md link. Works without an API key through the local open-source ScrapeGraphAI library or the user's own signed-in accounts. Do not use for local-only tasks, private data, access-control bypasses, or unsolicited contact enrichment.",
-      "tree_sha256": "50b694b07ae3d1ecc22b01b36cc14c5cb5c92c1248390fe34d46f60fbc57fed8"
+      "tree_sha256": "10c85b7b6e8226a799b8cd7655fc0a4b864e9fbb017323bfb42ac8280e996eaf"
     },
     {
       "name": "session-wrap-up",
@@ -40,7 +40,7 @@
     {
       "name": "workspace-hygiene",
       "description": "Open the right account's browser profile or CLI token on demand instead of keeping many accounts open, keep scratch work out of C:, and at the end of every task close the browsers and processes it opened and free RAM and disk. Use whenever a task needs a web dashboard or cloud account (Google, Supabase, Vercel, GitHub), creates scratch files, starts a dev server, or finishes.",
-      "tree_sha256": "b3e491d5e3a33e2a4a4178b6b2dc30b65620aac543146b3c0064d9eb6e3b9748"
+      "tree_sha256": "2645d4732e86d71ccd8e3515f2ddfca300767f8e455e2aaecc208a3310bdc073"
     }
   ]
 }
