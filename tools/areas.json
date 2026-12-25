@@ -8,12 +8,21 @@
   "skills-blender-animation": [
     "blender-stylized-2d-animation"
   ],
-  "skills-finance-markets": [],
-  "skills-cad-electronics": [],
-  "skills-cad-mechanical-3dprint": [
-    "cad-agent"
+  "skills-finance-markets": [
+    "backtest-leakage-guard"
   ],
-  "skills-cad-civil-architecture": [],
+  "skills-cad-electronics": [
+    "circuit-rules"
+  ],
+  "skills-cad-mechanical-3dprint": [
+    "cad-agent",
+    "printability-check",
+    "gcode-sanity",
+    "sheet-metal-bend"
+  ],
+  "skills-cad-civil-architecture": [
+    "structural-precheck"
+  ],
   "skills-ai-agents": [
     "chatbot-to-agent",
     "session-supervisor",
@@ -22,19 +31,26 @@
     "remote-agent-graphify",
     "skill-eval"
   ],
-  "skills-math-proofs": [],
-  "skills-quantum-math": [],
+  "skills-math-proofs": [
+    "lean-check"
+  ],
+  "skills-quantum-math": [
+    "qasm-verify"
+  ],
   "ai-agent-skills": [
     "working-context-notebook",
     "workflow-preflight",
     "session-wrap-up",
     "global-memory-recovery",
     "workspace-hygiene",
+    "disk-triage",
     "client-profiling",
     "scrapegraphai-research"
   ],
   "skills-software-security": [
     "secret-scan-and-rotate",
-    "secure-baseline"
+    "secure-baseline",
+    "agent-and-mcp-safety",
+    "dependency-risk"
   ]
 }

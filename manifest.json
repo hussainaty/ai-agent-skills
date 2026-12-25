@@ -8,6 +8,11 @@
       "tree_sha256": "62222a8cd49edb4550607daff576a3dff033abc33b05fb83ce2db91ec04b714d"
     },
     {
+      "name": "disk-triage",
+      "description": "Read-only disk cleanup report. Sorts the biggest files and folders by size in one text table that says what each one is (installed app, game, photos, videos, project, build output, cache, installer, archive, virtual disk), where photos, videos and downloads came from (camera model, WhatsApp, Telegram, screenshots, download site), whether it is worth keeping, and how much space it takes. Use when a drive is full, when the user asks what they can delete, what is taking space, or to clean up files, folders, apps, photos or videos. It never deletes; deletion is a separate step the user approves.",
+      "tree_sha256": "b6fa9e46835c673bb35e2878b3ee46eb221d3d5bd1489208a3e5f0db6c5a8a2a"
+    },
+    {
       "name": "global-memory-recovery",
       "description": "Recover or refresh the device-local Global Memory map when continuing work after an account change, handoff, or lost chat context.",
       "tree_sha256": "5b245fcdf7d1505bf98a1a2b72ebf2fe634015d4bb58daa5636a97082be26db3"
