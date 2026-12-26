@@ -30,3 +30,7 @@ When invoked at the start of a new task, perform a lightweight metadata refresh 
 5. If the Codex app inventory is unavailable, preserve the existing map and record the limitation only in the current task's metadata. Do not delete or guess records.
 
 This refresh is an inventory aid, not a chat export or synchronization of account-owned data.
+
+## Measured
+
+Test task, 2026-12-26, with and without the skill, 6 runs each; one synthetic task, so read it as a hint, not proof. Haiku: no clear difference. The test sandbox blocked writing in half of the runs of each arm; the 3 usable ones each scored 20 with the skill and 19 to 20 without, of 21.

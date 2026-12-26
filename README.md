@@ -10,14 +10,14 @@ git clone --recurse-submodules https://github.com/hussainaty/ai-agent-skills.git
 |---|---|---|
 | 1 | [Software engineering, testing and the build cycle](areas/skills-software-engineering) | 4 own, 9 vendored packs |
 | 2 | [Blender and animation](areas/skills-blender-animation) | 1 own, 6 vendored packs |
-| 3 | [Finance and stock markets](areas/skills-finance-markets) | 1 own |
+| 3 | [Finance and stock markets](areas/skills-finance-markets) | 2 own |
 | 4 | [CAD and Inventor for circuits and electronics](areas/skills-cad-electronics) | 1 own |
-| 5 | [CAD and Inventor for mechanical parts and 3D printing](areas/skills-cad-mechanical-3dprint) | 4 own |
-| 6 | [CAD and Inventor for civil and architecture](areas/skills-cad-civil-architecture) | 1 own |
+| 5 | [CAD and Inventor for mechanical parts and 3D printing](areas/skills-cad-mechanical-3dprint) | 5 own |
+| 6 | [CAD and Inventor for civil and architecture](areas/skills-cad-civil-architecture) | 2 own |
 | 7 | [AI, machine learning and agentic work](areas/skills-ai-agents) | 6 own, 5 vendored packs |
 | 8 | [Mathematical functions and proofs](areas/skills-math-proofs) | 1 own |
 | 9 | [Quantum theory mathematics](areas/skills-quantum-math) | 1 own |
-| 10 | [Software security](areas/skills-software-security) | 4 own |
+| 10 | [Software security](areas/skills-software-security) | 5 own |
 
 Core skills kept here: `working-context-notebook`, `workflow-preflight`, `session-wrap-up`, `global-memory-recovery`, `workspace-hygiene`, `disk-triage`, `client-profiling`, `scrapegraphai-research`.
 Each area repo has its own `tools/` (validator and installer) and can be cloned on its own.
@@ -93,17 +93,21 @@ lists what was taken from five open implementations and what was left out.
 | [`skill-eval`](areas/skills-ai-agents/skills/skill-eval) | Measures whether a skill helps: runs its eval cases with and without it (isolated home, 3+ runs per arm, free deterministic checks) on top of `claude plugin eval`, and checks the bench first with a lift skill (+1.00) and a placebo (0.00). Reports "too easy" when the baseline already passes. |
 | [`disk-triage`](skills/disk-triage) | Read-only table of what fills a disk: size, name, what it is, where photos, videos and downloads came from, and whether it is worth keeping. |
 | [`backtest-leakage-guard`](areas/skills-finance-markets/skills/backtest-leakage-guard) | Finds look-ahead and leakage in backtest code, train/test splits and feature dates. |
+| [`forecast-check`](areas/skills-finance-markets/skills/forecast-check) | Tests whether saved forecasts really beat a simple guess, by more than luck. |
 | [`circuit-rules`](areas/skills-cad-electronics/skills/circuit-rules) | Electrical rule check of a KiCad or JSON netlist: LED current, shorts, resistor power, capacitor voltage, decoupling. |
-| [`printability-check`](areas/skills-cad-mechanical-3dprint/skills/printability-check) | STL checks before printing: watertight, bed fit, overhangs, thin walls, loose shells. |
+| [`printability-check`](areas/skills-cad-mechanical-3dprint/skills/printability-check) | STL checks before printing: watertight, bed fit, overhangs, thin walls, loose shells; compares 18 ways to lay the part down. |
 | [`gcode-sanity`](areas/skills-cad-mechanical-3dprint/skills/gcode-sanity) | Pre-flight check of printer G-code: homing, temperatures, bounds, first layer, filament and time. |
 | [`sheet-metal-bend`](areas/skills-cad-mechanical-3dprint/skills/sheet-metal-bend) | Flat-pattern length, bend deduction, minimum radius, flange and hole distances. |
+| [`bolted-joint`](areas/skills-cad-mechanical-3dprint/skills/bolted-joint) | Bolt torque and preload, slip, combined loads, worst bolt of a pattern, thread length, edge distance. |
 | [`structural-precheck`](areas/skills-cad-civil-architecture/skills/structural-precheck) | Preliminary beam and column sizing: bending, shear, deflection, buckling. Not a substitute for an engineer. |
+| [`concrete-precheck`](areas/skills-cad-civil-architecture/skills/concrete-precheck) | Preliminary reinforced concrete to Eurocode 2: beam steel, stirrups, slender columns. |
 | [`lean-check`](areas/skills-math-proofs/skills/lean-check) | Finds `sorry`, new axioms and changed statements in Lean 4 proofs, and compiles them when Lean is installed. |
 | [`qasm-verify`](areas/skills-quantum-math/skills/qasm-verify) | Exact equivalence and probability checks for OpenQASM circuits up to 12 qubits. |
 | [`agent-and-mcp-safety`](areas/skills-software-security/skills/agent-and-mcp-safety) | Read-only audit of MCP servers, agent settings, hooks and skills. |
 | [`dependency-risk`](areas/skills-software-security/skills/dependency-risk) | Vulnerable, fake, too-new or unpinned dependencies. |
 | [`secret-scan-and-rotate`](areas/skills-software-security/skills/secret-scan-and-rotate) | Finds leaked keys in files and the whole git history with values masked, flags keys that are gone from the code but still in history, and walks through rotating them without downtime. |
 | [`secure-baseline`](areas/skills-software-security/skills/secure-baseline) | Pass/fail security checklist for small projects: secrets, .env handling, lockfiles, debug mode, Supabase service_role in frontend and tables without RLS, open Firebase rules, CORS, JWT/TLS checks, SQL strings, root containers, unsafe GitHub Actions, live security headers and cookies. |
+| [`asvs-review`](areas/skills-software-security/skills/asvs-review) | Goes through OWASP ASVS 5.0.0 requirement by requirement and refuses a pass without evidence. |
 | [`client-profiling`](skills/client-profiling) | Private per-client profiles from a CRM export, mapped to product capabilities. Refuses to write inside a git repo and skips phone/email columns. |
 | [`workflow-preflight`](skills/workflow-preflight) | Before substantive work, picks the smallest set of installed skills that covers the task, or decides none is needed. Includes routing evals. |
 | [`agent-workflow-pipeline`](areas/skills-ai-agents/skills/agent-workflow-pipeline) | Coordinates repository context (Graphify), public research, implementation, verification, and optional local model routing across Claude Code, Codex, OpenCode, Hermes, Coder, and TrueForge. |

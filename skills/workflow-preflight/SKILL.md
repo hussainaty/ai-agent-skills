@@ -123,3 +123,7 @@ Preflight is complete once the selected skill set is clear. Continue into the
 main task immediately. When an online candidate would materially improve the
 result, present its source, reputation signals, scope, and installation command
 as a recommendation, then wait for the user to ask for installation.
+
+## Measured
+
+Test task, 2026-12-26, with and without the skill, 6 runs each; one synthetic task, so read it as a hint, not proof. Haiku: no difference, 13.2 against 13.3 of 14 routing decisions. In the test it never loaded by itself (0 of 6 runs); the 13.2 is from 6 runs told to use it.

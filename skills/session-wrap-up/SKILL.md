@@ -107,3 +107,7 @@ Index line format:
 ```markdown
 - 2026-10-08 · claude-code · ai-skills · engineering workflow + public repo · [file](2026-10-08-claude-code-workflow.md) · workflow, jury, memory, publish
 ```
+
+## Measured
+
+Test task, 2026-12-26, with and without the skill, 6 runs each; one synthetic task, so read it as a hint, not proof. Haiku: 21.7 against 19.7 of 22 checks. The gain is noticing that a problem came back for the third time (6 of 6 runs against 0) and keeping the reason behind a decision (6 against 2). Sonnet: no difference (21.8 against 22).
